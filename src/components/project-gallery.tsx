@@ -1,10 +1,11 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type TouchEvent } from "react";
 import { DURATION, EASE_OUT } from "@/lib/motion";
+import { useHydratedReducedMotion } from "@/lib/use-reduced-motion";
 
 export type GalleryImage = {
   id: string;
@@ -22,7 +23,7 @@ export function ProjectGallery({
   projectTitle: string;
   unoptimized?: boolean;
 }) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useHydratedReducedMotion();
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const touchStartX = useRef<number | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);

@@ -1,8 +1,9 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef, type ReactNode } from "react";
 import { useFinePointer } from "@/lib/use-fine-pointer";
+import { useHydratedReducedMotion } from "@/lib/use-reduced-motion";
 
 export function ParallaxLayer({
   children,
@@ -14,7 +15,7 @@ export function ParallaxLayer({
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useHydratedReducedMotion();
   const finePointer = useFinePointer();
 
   const { scrollYProgress } = useScroll({

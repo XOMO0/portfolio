@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
+import { motion, useScroll, useSpring } from "framer-motion";
 import { BriefcaseBusiness, Calendar } from "lucide-react";
 import Image from "next/image";
 import { useRef } from "react";
@@ -8,6 +8,7 @@ import { Reveal } from "@/components/reveal";
 import { IconBadge } from "@/components/ui/icon-badge";
 import type { ExperienceItem } from "@/lib/content";
 import { TechChip } from "@/lib/tech-icons";
+import { useHydratedReducedMotion } from "@/lib/use-reduced-motion";
 
 function formatRange(start: string | null, end: string | null) {
   const formatter = new Intl.DateTimeFormat("en", { month: "short", year: "numeric", timeZone: "UTC" });
@@ -19,7 +20,7 @@ function formatRange(start: string | null, end: string | null) {
 
 export function ExperienceTimeline({ items }: { items: ExperienceItem[] }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useHydratedReducedMotion();
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start 80%", "end 60%"],

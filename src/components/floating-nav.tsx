@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion";
+import { motion, useMotionValueEvent, useScroll } from "framer-motion";
 import {
   BriefcaseBusiness,
   FolderKanban,
@@ -18,6 +18,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ScrollProgress } from "@/components/motion/scroll-progress";
 import { DURATION, EASE_OUT } from "@/lib/motion";
+import { useHydratedReducedMotion } from "@/lib/use-reduced-motion";
 
 const links = [
   { label: "Home", id: "home", route: "/", icon: Home },
@@ -30,7 +31,7 @@ const links = [
 
 export function FloatingNav() {
   const pathname = usePathname();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useHydratedReducedMotion();
   const [scrollActive, setScrollActive] = useState("home");
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [open, setOpen] = useState(false);

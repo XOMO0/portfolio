@@ -1,8 +1,9 @@
 "use client";
 
-import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { motion, useMotionValue, useSpring } from "framer-motion";
 import { useRef, type MouseEvent, type ReactNode } from "react";
 import { useFinePointer } from "@/lib/use-fine-pointer";
+import { useHydratedReducedMotion } from "@/lib/use-reduced-motion";
 
 export function Magnetic({
   children,
@@ -14,7 +15,7 @@ export function Magnetic({
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useHydratedReducedMotion();
   const enabled = useFinePointer();
 
   const x = useMotionValue(0);

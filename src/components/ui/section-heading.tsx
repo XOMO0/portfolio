@@ -1,8 +1,9 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import type { ReactNode } from "react";
 import { lineDrawVariants, VIEWPORT_ONCE, fadeUpVariants, getReducedMotionTransition } from "@/lib/motion";
+import { useHydratedReducedMotion } from "@/lib/use-reduced-motion";
 
 export function SectionHeading({
   eyebrow,
@@ -17,7 +18,7 @@ export function SectionHeading({
   description?: string;
   icon?: ReactNode;
 }) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useHydratedReducedMotion();
 
   return (
     <motion.div

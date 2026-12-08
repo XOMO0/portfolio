@@ -1,9 +1,10 @@
 "use client";
 
-import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useInView } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { DURATION, EASE_OUT, maskLineVariants } from "@/lib/motion";
 import { TechChip } from "@/lib/tech-icons";
+import { useHydratedReducedMotion } from "@/lib/use-reduced-motion";
 
 export function MaskTextReveal({
   text,
@@ -16,7 +17,7 @@ export function MaskTextReveal({
   className?: string;
   as?: "h1" | "h2" | "p";
 }) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useHydratedReducedMotion();
   const words = text.split(/\s+/).filter(Boolean);
   const Tag = as;
 
@@ -61,7 +62,7 @@ export function MaskTextReveal({
 }
 
 export function RotatingRole({ roles }: { roles: string[] }) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useHydratedReducedMotion();
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
@@ -103,7 +104,7 @@ export function AnimatedCounter({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "0px 0px -30px 0px" });
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useHydratedReducedMotion();
   const [animatedValue, setAnimatedValue] = useState<number | null>(null);
 
   useEffect(() => {
@@ -135,7 +136,7 @@ export function AnimatedCounter({
 }
 
 export function TechMarquee({ items }: { items: string[] }) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useHydratedReducedMotion();
   if (!items.length) return null;
 
   if (reduceMotion) {

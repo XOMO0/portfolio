@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, SkipForward } from "lucide-react";
 import type { Walkthrough } from "@/lib/content";
 import { DURATION, EASE_OUT } from "@/lib/motion";
 import { getVideoEmbedUrl } from "@/lib/video";
+import { useHydratedReducedMotion } from "@/lib/use-reduced-motion";
 
 export function ProjectWalkthrough({
   title,
@@ -17,7 +18,7 @@ export function ProjectWalkthrough({
   steps: Walkthrough["steps"];
   animationPreset?: "fade" | "slide" | "scale";
 }) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useHydratedReducedMotion();
   const [active, setActive] = useState(0);
   const [skipped, setSkipped] = useState(false);
   if (!steps.length || skipped) return null;

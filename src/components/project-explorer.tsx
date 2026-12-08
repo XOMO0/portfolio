@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Code2, ExternalLink, FilterX, Play, Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import type { ProjectItem } from "@/lib/content";
 import { DURATION, EASE_OUT } from "@/lib/motion";
 import { TechChip } from "@/lib/tech-icons";
+import { useHydratedReducedMotion } from "@/lib/use-reduced-motion";
 
 export function ProjectExplorerSkeleton() {
   return (
@@ -75,7 +76,7 @@ function ProjectCardCover({
 }
 
 function ProjectExplorerInner({ projects }: { projects: ProjectItem[] }) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useHydratedReducedMotion();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();

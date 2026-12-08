@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowDown, ArrowRight, ArrowUpRight, BriefcaseBusiness, Code2, FileText, MapPin, Sparkles } from "lucide-react";
 import { useRef, type MouseEvent } from "react";
 import { MarkdownContent } from "@/components/markdown-content";
@@ -10,6 +10,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { DURATION, EASE_OUT } from "@/lib/motion";
 import type { SocialLinkItem } from "@/lib/content";
 import { useFinePointer } from "@/lib/use-fine-pointer";
+import { useHydratedReducedMotion } from "@/lib/use-reduced-motion";
 
 export function HeroSection({
   name,
@@ -27,7 +28,7 @@ export function HeroSection({
   socialLinks: SocialLinkItem[];
 }) {
   const sectionRef = useRef<HTMLElement>(null);
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useHydratedReducedMotion();
   const finePointer = useFinePointer();
 
   function handleMouseMove(event: MouseEvent<HTMLElement>) {
