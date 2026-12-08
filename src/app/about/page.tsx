@@ -93,7 +93,7 @@ export default function AboutPage() {
                 <Award size={13} strokeWidth={1.5} aria-hidden="true" />
                 <span>Certifications</span>
               </p>
-              <CertificatesByLocation certifications={certifications} />
+              <CertificatesByLocation certifications={certifications} showHeader={false} />
             </div>
           </section>
         ) : null}

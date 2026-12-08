@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   ArrowUpRight,
+  Award,
   BriefcaseBusiness,
   Code2,
   FolderKanban,
@@ -128,8 +129,6 @@ export default function Home() {
                     <EducationCard item={item} linkLabel="Degree Certificate" />
                   </Reveal>
                 ))}
-
-                <CertificatesByLocation certifications={content.certifications} />
               </div>
             </div>
 
@@ -155,6 +154,20 @@ export default function Home() {
                 ))}
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* 5. Certificates & Credentials */}
+        <section className="content-section credentials-section" id="credentials">
+          <div className="container">
+            <SectionHeading
+              eyebrow="Certificates & Credentials"
+              title="Verified"
+              accent="credentials."
+              description="Arranged by location across Da Nang, Pune, and online AI programs — preview directly on-site or download PDFs."
+              icon={<Award size={13} strokeWidth={1.5} />}
+            />
+            <CertificatesByLocation certifications={content.certifications} showHeader={false} />
           </div>
         </section>
 

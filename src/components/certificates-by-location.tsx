@@ -14,7 +14,13 @@ type LocationGroup = {
   items: CertificationItem[];
 };
 
-export function CertificatesByLocation({ certifications }: { certifications: CertificationItem[] }) {
+export function CertificatesByLocation({
+  certifications,
+  showHeader = true,
+}: {
+  certifications: CertificationItem[];
+  showHeader?: boolean;
+}) {
   const [active, setActive] = useState<PreviewableCertificate | null>(null);
 
   const groups = useMemo<LocationGroup[]>(() => {
@@ -40,10 +46,12 @@ export function CertificatesByLocation({ certifications }: { certifications: Cer
 
   return (
     <div className="cert-locations-wrap">
-      <div className="cert-locations-header">
-        <span className="cert-locations-label">Certificates &amp; Credentials by Location</span>
-        <span className="cert-locations-hint">Preview on-site or download PDF</span>
-      </div>
+      {showHeader ? (
+        <div className="cert-locations-header">
+          <span className="cert-locations-label">Certificates &amp; Credentials by Location</span>
+          <span className="cert-locations-hint">Preview on-site or download PDF</span>
+        </div>
+      ) : null}
 
       <div className="cert-locations-stack">
         {groups.map((group) => (
@@ -89,6 +97,7 @@ export function CertificatesByLocation({ certifications }: { certifications: Cer
                               title: cert.title,
                               subtitle: [cert.issuer, cert.location, cert.year].filter(Boolean).join(" · "),
                               file: cert.certificate!,
+                              previewImage: cert.previewImage ?? null,
                             })
                           }
                         >
@@ -123,7 +132,7 @@ export function CertificatesByLocation({ certifications }: { certifications: Cer
         ))}
       </div>
 
-      <CertificatePreviewModal item={active} onClose={() => setActive(null)} />
+      <CertificatePreviewModal key={active?.file ?? "closed"} item={active} onClose={() => setActive(null)} />
     </div>
   );
 }

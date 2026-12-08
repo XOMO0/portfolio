@@ -51,6 +51,7 @@ const documentLinkSchema = z.object({
   title: z.string().trim().min(2).max(140),
   kind: z.string().trim().min(2).max(60).default("Certificate"),
   file: localAssetPath,
+  previewImage: localAssetPath.nullable().optional(),
 });
 
 export const experienceItemSchema = z.object({
@@ -81,6 +82,7 @@ export const educationItemSchema = z.object({
   grade: z.string().trim().max(80).nullable().optional(),
   highlights: z.string().trim().max(1000).nullable().optional(),
   certificate: localAssetPath.nullable().optional(),
+  previewImage: localAssetPath.nullable().optional(),
   logo: imageAssetSchema.nullable().optional(),
   countryFlag: imageAssetSchema.nullable().optional(),
 });
@@ -97,6 +99,7 @@ export const certificationItemSchema = z.object({
   year: z.union([z.number().int().min(1950).max(2100), z.string().trim().min(4).max(20)]),
   link: httpsUrl.nullable().optional(),
   certificate: localAssetPath.nullable().optional(),
+  previewImage: localAssetPath.nullable().optional(),
 });
 
 export const certificationListSchema = z.array(certificationItemSchema);

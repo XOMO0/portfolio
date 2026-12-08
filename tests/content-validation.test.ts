@@ -37,6 +37,7 @@ test("all repository /content files load cleanly and pass Zod validation", () =>
 
   const certifications = getCertifications();
   assert.equal(certifications.length, 7);
+  assert.ok(certifications.every((c) => Boolean(c.previewImage)));
   assert.ok(certifications.some((c) => c.location === "Da Nang, Vietnam"));
   assert.ok(certifications.some((c) => c.location === "Pune, India"));
   assert.ok(certifications.some((c) => c.location === "Online"));

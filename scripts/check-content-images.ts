@@ -24,6 +24,7 @@ function main() {
     if (exp.countryFlag) assertPublicAssetExists(exp.countryFlag.src, `content/experience.json (${exp.id}.countryFlag)`, missing);
     for (const doc of exp.documents) {
       assertPublicAssetExists(doc.file, `content/experience.json (${exp.id}.documents)`, missing);
+      if (doc.previewImage) assertPublicAssetExists(doc.previewImage, `content/experience.json (${exp.id}.documents.previewImage)`, missing);
     }
   }
 
@@ -31,11 +32,13 @@ function main() {
     if (edu.logo) assertPublicAssetExists(edu.logo.src, `content/education.json (${edu.id}.logo)`, missing);
     if (edu.countryFlag) assertPublicAssetExists(edu.countryFlag.src, `content/education.json (${edu.id}.countryFlag)`, missing);
     if (edu.certificate) assertPublicAssetExists(edu.certificate, `content/education.json (${edu.id}.certificate)`, missing);
+    if (edu.previewImage) assertPublicAssetExists(edu.previewImage, `content/education.json (${edu.id}.previewImage)`, missing);
   }
 
   for (const cert of getCertifications()) {
     if (cert.countryFlag) assertPublicAssetExists(cert.countryFlag.src, `content/certifications.json (${cert.id}.countryFlag)`, missing);
     if (cert.certificate) assertPublicAssetExists(cert.certificate, `content/certifications.json (${cert.id}.certificate)`, missing);
+    if (cert.previewImage) assertPublicAssetExists(cert.previewImage, `content/certifications.json (${cert.id}.previewImage)`, missing);
   }
 
   for (const project of getProjects(true)) {

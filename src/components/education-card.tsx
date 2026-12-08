@@ -68,6 +68,7 @@ export function EducationCard({
               title: linkLabel,
               kind: "Degree Certificate",
               file: item.certificate,
+              previewImage: item.previewImage ?? null,
             },
           ]}
         />

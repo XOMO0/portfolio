@@ -13,7 +13,8 @@
     },
     "year": "Dec 2025 – Jan 2026",
     "link": null,
-    "certificate": "/certificates/fpt-university-internship-da-nang.pdf"
+    "certificate": "/certificates/fpt-university-internship-da-nang.pdf",
+    "previewImage": "/certificates/previews/fpt-university-internship-da-nang.png"
   },
   {
     "id": "dypiu-btech-degree",
@@ -29,7 +30,8 @@
     },
     "year": "2025",
     "link": null,
-    "certificate": "/certificates/dypiu-btech-degree.pdf"
+    "certificate": "/certificates/dypiu-btech-degree.pdf",
+    "previewImage": "/certificates/previews/dypiu-btech-degree.jpg"
   },
   {
     "id": "labmentix-experience-letter",
@@ -45,7 +47,8 @@
     },
     "year": "Aug 2025 – Feb 2026",
     "link": null,
-    "certificate": "/certificates/labmentix-experience-letter.pdf"
+    "certificate": "/certificates/labmentix-experience-letter.pdf",
+    "previewImage": "/certificates/previews/labmentix-experience-letter.png"
   },
   {
     "id": "labmentix-recommendation-letter",
@@ -61,7 +64,8 @@
     },
     "year": "Feb 2026",
     "link": null,
-    "certificate": "/certificates/labmentix-recommendation-letter.pdf"
+    "certificate": "/certificates/labmentix-recommendation-letter.pdf",
+    "previewImage": "/certificates/previews/labmentix-recommendation-letter.png"
   },
   {
     "id": "labmentix-offer-letter",
@@ -77,7 +81,8 @@
     },
     "year": "Jul 2025",
     "link": null,
-    "certificate": "/certificates/labmentix-offer-letter.pdf"
+    "certificate": "/certificates/labmentix-offer-letter.pdf",
+    "previewImage": "/certificates/previews/labmentix-offer-letter.png"
   },
   {
     "id": "anthropic-ai-fluency",
@@ -88,7 +93,8 @@
     "countryFlag": null,
     "year": "2026",
     "link": null,
-    "certificate": "/certificates/anthropic-ai-fluency.pdf"
+    "certificate": "/certificates/anthropic-ai-fluency.pdf",
+    "previewImage": "/certificates/previews/anthropic-ai-fluency.png"
   },
   {
     "id": "anthropic-claude-101",
@@ -99,6 +105,7 @@
     "countryFlag": null,
     "year": "2026",
     "link": null,
-    "certificate": "/certificates/anthropic-claude-101.pdf"
+    "certificate": "/certificates/anthropic-claude-101.pdf",
+    "previewImage": "/certificates/previews/anthropic-claude-101.png"
   }
 ]

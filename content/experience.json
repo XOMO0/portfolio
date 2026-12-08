@@ -29,7 +29,8 @@
       {
         "title": "Internship Completion Certificate",
         "kind": "Completion Certificate",
-        "file": "/certificates/fpt-university-internship-da-nang.pdf"
+        "file": "/certificates/fpt-university-internship-da-nang.pdf",
+        "previewImage": "/certificates/previews/fpt-university-internship-da-nang.png"
       }
     ]
   },
@@ -64,17 +65,20 @@
       {
         "title": "Experience Letter",
         "kind": "Experience Letter",
-        "file": "/certificates/labmentix-experience-letter.pdf"
+        "file": "/certificates/labmentix-experience-letter.pdf",
+        "previewImage": "/certificates/previews/labmentix-experience-letter.png"
       },
       {
         "title": "Letter of Recommendation",
         "kind": "Recommendation",
-        "file": "/certificates/labmentix-recommendation-letter.pdf"
+        "file": "/certificates/labmentix-recommendation-letter.pdf",
+        "previewImage": "/certificates/previews/labmentix-recommendation-letter.png"
       },
       {
         "title": "Internship Offer Letter",
         "kind": "Offer Letter",
-        "file": "/certificates/labmentix-offer-letter.pdf"
+        "file": "/certificates/labmentix-offer-letter.pdf",
+        "previewImage": "/certificates/previews/labmentix-offer-letter.png"
       }
     ]
   }

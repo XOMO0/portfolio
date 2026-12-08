@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, ExternalLink, Eye, FileText, X } from "lucide-react";
+import { Download, ExternalLink, Eye, FileText, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -8,6 +8,7 @@ export type PreviewableCertificate = {
   title: string;
   subtitle?: string | null;
   file: string;
+  previewImage?: string | null;
 };
 
 export function CertificatePreviewModal({
@@ -17,6 +18,8 @@ export function CertificatePreviewModal({
   item: PreviewableCertificate | null;
   onClose: () => void;
 }) {
+  const [zoom, setZoom] = useState(1);
+
   useEffect(() => {
     if (!item) return;
     const prevOverflow = document.body.style.overflow;
@@ -51,6 +54,37 @@ export function CertificatePreviewModal({
             </div>
           </div>
           <div className="cert-modal-actions">
+            {item.previewImage ? (
+              <div className="cert-zoom-group" aria-label="Preview zoom controls">
+                <button
+                  type="button"
+                  className="cert-btn cert-btn-ghost"
+                  onClick={() => setZoom((z) => Math.max(0.75, Number((z - 0.25).toFixed(2))))}
+                  aria-label="Zoom out"
+                >
+                  <ZoomOut size={13} strokeWidth={1.5} aria-hidden="true" />
+                </button>
+                <span className="cert-zoom-value">{Math.round(zoom * 100)}%</span>
+                <button
+                  type="button"
+                  className="cert-btn cert-btn-ghost"
+                  onClick={() => setZoom((z) => Math.min(2, Number((z + 0.25).toFixed(2))))}
+                  aria-label="Zoom in"
+                >
+                  <ZoomIn size={13} strokeWidth={1.5} aria-hidden="true" />
+                </button>
+                {zoom !== 1 ? (
+                  <button
+                    type="button"
+                    className="cert-btn cert-btn-ghost"
+                    onClick={() => setZoom(1)}
+                    aria-label="Reset zoom"
+                  >
+                    <RotateCcw size={12} strokeWidth={1.5} aria-hidden="true" />
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
             <a
               href={item.file}
               target="_blank"
@@ -58,7 +92,7 @@ export function CertificatePreviewModal({
               className="cert-btn cert-btn-ghost"
             >
               <ExternalLink size={13} strokeWidth={1.5} aria-hidden="true" />
-              <span>Open</span>
+              <span>Open PDF</span>
             </a>
             <a href={item.file} download className="cert-btn cert-btn-primary">
               <Download size={13} strokeWidth={1.5} aria-hidden="true" />
@@ -75,11 +109,23 @@ export function CertificatePreviewModal({
           </div>
         </header>
         <div className="cert-modal-body">
-          <iframe
-            src={item.file}
-            title={item.title}
-            className="cert-modal-frame"
-          />
+          {item.previewImage ? (
+            <div className="cert-modal-stage">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={item.previewImage}
+                alt={`${item.title} preview`}
+                className="cert-modal-image"
+                style={{ maxWidth: zoom === 1 ? "100%" : "none", width: zoom === 1 ? "auto" : `${Math.round(zoom * 900)}px` }}
+              />
+            </div>
+          ) : (
+            <iframe
+              src={item.file}
+              title={item.title}
+              className="cert-modal-frame"
+            />
+          )}
         </div>
       </div>
     </div>,
@@ -91,7 +137,7 @@ export function CertificateDocLinks({
   documents,
   subtitle,
 }: {
-  documents: Array<{ title: string; kind?: string; file: string }>;
+  documents: Array<{ title: string; kind?: string; file: string; previewImage?: string | null }>;
   subtitle?: string;
 }) {
   const [active, setActive] = useState<PreviewableCertificate | null>(null);
@@ -115,6 +161,7 @@ export function CertificateDocLinks({
                   title: doc.title,
                   subtitle: subtitle ?? doc.kind ?? null,
                   file: doc.file,
+                  previewImage: doc.previewImage ?? null,
                 })
               }
             >
@@ -128,8 +175,7 @@ export function CertificateDocLinks({
           </div>
         </div>
       ))}
-      <CertificatePreviewModal item={active} onClose={() => setActive(null)} />
+      <CertificatePreviewModal key={active?.file ?? "closed"} item={active} onClose={() => setActive(null)} />
     </div>
   );
 }
-
