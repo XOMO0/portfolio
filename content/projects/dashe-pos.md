@@ -19,10 +19,10 @@ links:
   source: null
   video: null
 cover:
-  src: "/images/projects/dashe-pos/products-inventory.jpg"
+  src: "/images/projects/dashe-pos/dashe-pos-main.png"
   width: 1024
-  height: 640
-  alt: "DASHE POS inventory screen showing total products, low stock alerts, stock value, and expiring items"
+  height: 664
+  alt: "DASHE POS desktop application showing full navigation sidebar, billing workspace, cash pad, and hardware status bar"
 gallery:
   - src: "/images/projects/dashe-pos/products-inventory.jpg"
     width: 1024
