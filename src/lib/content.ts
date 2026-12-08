@@ -1,4 +1,6 @@
-import { createServerSupabase } from "@/lib/supabase/server";
+import { unstable_cache } from "next/cache";
+import { CACHE_TAGS } from "@/lib/cache";
+import { createAnonSupabase } from "@/lib/supabase/server";
 
 export type ExperienceItem = {
   id: string;
@@ -46,6 +48,7 @@ export type ProjectItem = {
   video_url: string | null;
   cover_url: string | null;
   featured: boolean;
+  status?: "draft" | "published";
   technologies: string[];
   media: { id: string; url: string; caption: string | null; alt_text: string }[];
   architecture_diagram?: ArchitectureDiagram | null;
@@ -124,7 +127,7 @@ export const localContent: SiteContent = {
       description: "Worked on analytics dashboards, regression models, and experiment tracking.",
       responsibilities: [
         "Built an interactive Power BI dashboard with DAX measures from raw, unstructured data.",
-        "Trained and compared Linear Regression, Random Forest, and Gradient Boosting regression models using RMSE, MAE, and RÂ².",
+        "Trained and compared Linear Regression, Random Forest, and Gradient Boosting regression models using RMSE, MAE, and R².",
         "Tracked machine learning experiments with MLflow for reproducibility and model comparison.",
       ],
       technologies: ["Power BI", "DAX", "Scikit-learn", "MLflow"],
@@ -157,7 +160,15 @@ export const localContent: SiteContent = {
   certifications: [],
   socialLinks: [{ id: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com/in/monish-tembhurne/" }],
   projects: [],
-  resume: { headline: "Data Scientist | AI Developer | Computer Vision", summary: "Data Scientist and AI Developer with internship experience in machine learning, computer vision, and business intelligence. I build practical software products and explore how intelligent systems can solve real problems.", section_order: ["experience", "education", "skills", "projects", "certifications"], visible_sections: ["experience", "education", "skills", "projects"], custom_sections: [], download_source: "generated" },
+  resume: {
+    headline: "Data Scientist | AI Developer | Computer Vision",
+    summary:
+      "Data Scientist and AI Developer with internship experience in machine learning, computer vision, and business intelligence. I build practical software products and explore how intelligent systems can solve real problems.",
+    section_order: ["experience", "education", "skills", "projects", "certifications"],
+    visible_sections: ["experience", "education", "skills", "projects"],
+    custom_sections: [],
+    download_source: "generated",
+  },
 };
 
 function asStringArray(value: unknown): string[] {
@@ -170,25 +181,64 @@ type ProjectJoinRow = Omit<ProjectItem, "technologies" | "media" | "cover_url"> 
   project_media: { id: string; storage_path: string; caption: string | null; alt_text: string; sort_order: number }[];
 };
 
-export async function getSiteContent(): Promise<SiteContent> {
-  const supabase = await createServerSupabase();
+async function fetchSiteContentUncached(): Promise<SiteContent> {
+  const supabase = createAnonSupabase();
   if (!supabase) return localContent;
 
   try {
-    const [profileResult, experienceResult, skillsResult, educationResult, certificationsResult, socialLinksResult, projectsResult, settingsResult, diagramsResult, walkthroughsResult, resumeVersionResult] =
-      await Promise.all([
-        supabase.from("profiles").select("*").eq("is_public", true).limit(1).maybeSingle(),
-        supabase.from("experience").select("*").eq("is_published", true).order("sort_order"),
-        supabase.from("skills").select("*").eq("is_visible", true).order("sort_order"),
-        supabase.from("education").select("*").eq("is_published", true).order("sort_order"),
-        supabase.from("certifications").select("*").eq("is_published", true).order("sort_order"),
-        supabase.from("social_links").select("id,label,url").eq("is_visible", true).order("sort_order"),
-        supabase.from("projects").select("*, project_technologies(technology), project_media(id, storage_path, caption, alt_text, sort_order)").eq("status", "published").order("sort_order"),
-        supabase.from("site_settings").select("key,value").in("key", ["site_title", "site_description"]),
-        supabase.from("project_architectures").select("project_id,nodes,edges,fallback_image_path").eq("is_published", true),
-        supabase.from("project_walkthroughs").select("project_id,steps,animation_preset").eq("is_enabled", true),
-        supabase.from("resume_versions").select("headline,summary,section_order,visible_sections,custom_sections,download_source").eq("is_published", true).limit(1).maybeSingle(),
-      ]);
+    const [
+      profileResult,
+      experienceResult,
+      skillsResult,
+      educationResult,
+      certificationsResult,
+      socialLinksResult,
+      projectsResultInitial,
+      settingsResult,
+      diagramsResult,
+      walkthroughsResult,
+      resumeRpcResult,
+    ] = await Promise.all([
+      supabase.from("profiles").select("*").eq("is_public", true).limit(1).maybeSingle(),
+      supabase.from("experience").select("*").eq("is_published", true).order("sort_order"),
+      supabase.from("skills").select("*").eq("is_visible", true).order("sort_order"),
+      supabase.from("education").select("*").eq("is_published", true).order("sort_order"),
+      supabase.from("certifications").select("*").eq("is_published", true).order("sort_order"),
+      supabase.from("social_links").select("id,label,url").eq("is_visible", true).order("sort_order"),
+      supabase
+        .from("projects")
+        .select("*, project_technologies(technology), project_media(id, storage_path, caption, alt_text, sort_order)")
+        .eq("status", "published")
+        .is("deleted_at", null)
+        .order("sort_order"),
+      supabase.from("site_settings").select("key,value").in("key", ["site_title", "site_description"]),
+      supabase.from("project_architectures").select("project_id,nodes,edges,fallback_image_path").eq("is_published", true),
+      supabase.from("project_walkthroughs").select("project_id,steps,animation_preset").eq("is_enabled", true),
+      supabase.rpc("get_published_resume"),
+    ]);
+
+    const projectsResult =
+      projectsResultInitial.error
+        ? await supabase
+            .from("projects")
+            .select("*, project_technologies(technology), project_media(id, storage_path, caption, alt_text, sort_order)")
+            .eq("status", "published")
+            .order("sort_order")
+        : projectsResultInitial;
+
+    const resumeRow = Array.isArray(resumeRpcResult.data)
+      ? resumeRpcResult.data[0]
+      : resumeRpcResult.data ??
+        (!resumeRpcResult.error
+          ? null
+          : (
+              await supabase
+                .from("resume_versions")
+                .select("headline,summary,section_order,visible_sections,custom_sections,download_source")
+                .eq("is_published", true)
+                .limit(1)
+                .maybeSingle()
+            ).data);
 
     const profile = profileResult.data;
     const diagrams = new Map((diagramsResult.data ?? []).map((row) => [row.project_id, row]));
@@ -196,28 +246,47 @@ export async function getSiteContent(): Promise<SiteContent> {
     const projects: ProjectItem[] = ((projectsResult.data ?? []) as unknown as ProjectJoinRow[]).map((row) => {
       const diagram = diagrams.get(row.id);
       const walkthrough = walkthroughs.get(row.id);
-      return ({
-      ...row,
-      objectives: asStringArray(row.objectives),
-      features: asStringArray(row.features),
-      technologies: (row.project_technologies ?? []).map((technology) => technology.technology),
-      cover_url: row.cover_path ? mediaUrl(row.cover_path) : null,
-      media: (row.project_media ?? [])
-        .sort((a, b) => a.sort_order - b.sort_order)
-        .map((media) => ({
-          id: media.id,
-          url: mediaUrl(media.storage_path),
-          caption: media.caption,
-          alt_text: media.alt_text,
-        })),
-      architecture_diagram: diagram ? {
-        nodes: Array.isArray(diagram.nodes) ? diagram.nodes as ArchitectureNode[] : [],
-        edges: Array.isArray(diagram.edges) ? diagram.edges as ArchitectureEdge[] : [],
-        fallback_image_url: diagram.fallback_image_path ? mediaUrl(diagram.fallback_image_path) : null,
-      } : null,
-      walkthrough: walkthrough ? { steps: Array.isArray(walkthrough.steps) ? (walkthrough.steps as WalkthroughStep[]).map((step) => ({ ...step, media_url: step.media_url && !step.media_url.startsWith("http") ? mediaUrl(step.media_url) : step.media_url })) : [], animation_preset: ["fade", "slide", "scale"].includes(walkthrough.animation_preset) ? walkthrough.animation_preset as "fade" | "slide" | "scale" : "fade" } : null,
-    }); });
-    const settings = Object.fromEntries(((settingsResult.data ?? []) as { key: string; value: string | null }[]).map((row) => [row.key, row.value]));
+      return {
+        ...row,
+        status: "published",
+        objectives: asStringArray(row.objectives),
+        features: asStringArray(row.features),
+        technologies: (row.project_technologies ?? []).map((technology) => technology.technology),
+        cover_url: row.cover_path ? mediaUrl(row.cover_path) : null,
+        media: (row.project_media ?? [])
+          .sort((a, b) => a.sort_order - b.sort_order)
+          .map((media) => ({
+            id: media.id,
+            url: mediaUrl(media.storage_path),
+            caption: media.caption,
+            alt_text: media.alt_text,
+          })),
+        architecture_diagram: diagram
+          ? {
+              nodes: Array.isArray(diagram.nodes) ? (diagram.nodes as ArchitectureNode[]) : [],
+              edges: Array.isArray(diagram.edges) ? (diagram.edges as ArchitectureEdge[]) : [],
+              fallback_image_url: diagram.fallback_image_path ? mediaUrl(diagram.fallback_image_path) : null,
+            }
+          : null,
+        walkthrough: walkthrough
+          ? {
+              steps: Array.isArray(walkthrough.steps)
+                ? (walkthrough.steps as WalkthroughStep[]).map((step) => ({
+                    ...step,
+                    media_url: step.media_url && !step.media_url.startsWith("http") ? mediaUrl(step.media_url) : step.media_url,
+                  }))
+                : [],
+              animation_preset: ["fade", "slide", "scale"].includes(walkthrough.animation_preset)
+                ? (walkthrough.animation_preset as "fade" | "slide" | "scale")
+                : "fade",
+            }
+          : null,
+      };
+    });
+
+    const settings = Object.fromEntries(
+      ((settingsResult.data ?? []) as { key: string; value: string | null }[]).map((row) => [row.key, row.value]),
+    );
 
     return {
       siteTitle: settings.site_title ?? localContent.siteTitle,
@@ -235,24 +304,55 @@ export async function getSiteContent(): Promise<SiteContent> {
             resume_url: "/resume/download",
           }
         : { ...localContent.profile, resume_url: "/resume/download" },
-      experience: ((experienceResult.data ?? localContent.experience) as (ExperienceItem & { logo_path?: string | null })[]).map((item) => ({ ...item, logo_url: item.logo_path ? mediaUrl(item.logo_path) : null })),
+      experience: ((experienceResult.data ?? localContent.experience) as (ExperienceItem & { logo_path?: string | null })[]).map(
+        (item) => ({ ...item, logo_url: item.logo_path ? mediaUrl(item.logo_path) : null }),
+      ),
       skills: (skillsResult.data ?? localContent.skills) as SkillItem[],
-      education: ((educationResult.data ?? localContent.education) as (EducationItem & { certificate_path?: string | null })[]).map((item) => ({ ...item, certificate_url: item.certificate_path ? credentialUrl(item.certificate_path) : null })),
-      certifications: ((certificationsResult.data ?? localContent.certifications) as (CertificationItem & { file_path?: string | null })[]).map((item) => ({ ...item, file_url: item.file_path ? credentialUrl(item.file_path) : null })),
+      education: ((educationResult.data ?? localContent.education) as (EducationItem & { certificate_path?: string | null })[]).map(
+        (item) => ({ ...item, certificate_url: item.certificate_path ? credentialUrl(item.certificate_path) : null }),
+      ),
+      certifications: ((certificationsResult.data ?? localContent.certifications) as (CertificationItem & { file_path?: string | null })[]).map(
+        (item) => ({ ...item, file_url: item.file_path ? credentialUrl(item.file_path) : null }),
+      ),
       socialLinks: (socialLinksResult.data ?? localContent.socialLinks) as SocialLinkItem[],
       projects,
-      resume: resumeVersionResult.data ? {
-        headline: resumeVersionResult.data.headline,
-        summary: resumeVersionResult.data.summary,
-        section_order: resumeVersionResult.data.section_order ?? localContent.resume.section_order,
-        visible_sections: resumeVersionResult.data.visible_sections ?? localContent.resume.visible_sections,
-        custom_sections: Array.isArray(resumeVersionResult.data.custom_sections) ? resumeVersionResult.data.custom_sections as ResumeCustomSection[] : [],
-        download_source: resumeVersionResult.data.download_source === "uploaded" ? "uploaded" : "generated",
-      } : localContent.resume,
+      resume: resumeRow
+        ? {
+            headline: resumeRow.headline,
+            summary: resumeRow.summary,
+            section_order: resumeRow.section_order ?? localContent.resume.section_order,
+            visible_sections: resumeRow.visible_sections ?? localContent.resume.visible_sections,
+            custom_sections: Array.isArray(resumeRow.custom_sections) ? (resumeRow.custom_sections as ResumeCustomSection[]) : [],
+            download_source: resumeRow.download_source === "uploaded" ? "uploaded" : "generated",
+          }
+        : localContent.resume,
     };
   } catch {
     return localContent;
   }
+}
+
+const getCachedSiteContent = unstable_cache(fetchSiteContentUncached, ["site-content-v1"], {
+  revalidate: 3600,
+  tags: [
+    CACHE_TAGS.content,
+    CACHE_TAGS.projects,
+    CACHE_TAGS.profile,
+    CACHE_TAGS.experience,
+    CACHE_TAGS.skills,
+    CACHE_TAGS.education,
+    CACHE_TAGS.certifications,
+    CACHE_TAGS.socialLinks,
+    CACHE_TAGS.settings,
+    CACHE_TAGS.resume,
+  ],
+});
+
+export async function getSiteContent(): Promise<SiteContent> {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    return localContent;
+  }
+  return getCachedSiteContent();
 }
 
 export function mediaUrl(path: string) {
