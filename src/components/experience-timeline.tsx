@@ -55,13 +55,16 @@ export function ExperienceTimeline({ items }: { items: ExperienceItem[] }) {
               <div className="timeline-company-row">
                 <p className="timeline-company">
                   {item.logo ? (
-                    <Image
-                      src={item.logo.src}
-                      width={item.logo.width}
-                      height={item.logo.height}
-                      sizes="28px"
-                      alt={item.logo.alt}
-                    />
+                    <span className="timeline-company-logo">
+                      <Image
+                        src={item.logo.src}
+                        width={item.logo.width}
+                        height={item.logo.height}
+                        sizes="96px"
+                        unoptimized={item.logo.src.endsWith(".svg")}
+                        alt={item.logo.alt}
+                      />
+                    </span>
                   ) : (
                     <IconBadge icon={BriefcaseBusiness} size={15} tone="accent" />
                   )}
@@ -69,7 +72,19 @@ export function ExperienceTimeline({ items }: { items: ExperienceItem[] }) {
                 </p>
                 {item.location ? (
                   <span className="timeline-location">
-                    <MapPin size={12} strokeWidth={1.5} aria-hidden="true" />
+                    {item.countryFlag ? (
+                      <Image
+                        src={item.countryFlag.src}
+                        width={item.countryFlag.width}
+                        height={item.countryFlag.height}
+                        sizes="18px"
+                        unoptimized={item.countryFlag.src.endsWith(".svg")}
+                        alt={item.countryFlag.alt}
+                        className="location-flag"
+                      />
+                    ) : (
+                      <MapPin size={12} strokeWidth={1.5} aria-hidden="true" />
+                    )}
                     <span>{item.location}</span>
                   </span>
                 ) : null}

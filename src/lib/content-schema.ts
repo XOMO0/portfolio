@@ -59,6 +59,7 @@ export const experienceItemSchema = z.object({
   bullets: z.array(z.string().trim().min(1).max(500)).min(1).max(8),
   tech: z.array(z.string().trim().min(1).max(60)).default([]),
   logo: imageAssetSchema.nullable().optional(),
+  countryFlag: imageAssetSchema.nullable().optional(),
 });
 
 export const experienceListSchema = z.array(experienceItemSchema);
@@ -73,6 +74,8 @@ export const educationItemSchema = z.object({
   grade: z.string().trim().max(80).nullable().optional(),
   highlights: z.string().trim().max(1000).nullable().optional(),
   certificate: localAssetPath.nullable().optional(),
+  logo: imageAssetSchema.nullable().optional(),
+  countryFlag: imageAssetSchema.nullable().optional(),
 });
 
 export const educationListSchema = z.array(educationItemSchema);

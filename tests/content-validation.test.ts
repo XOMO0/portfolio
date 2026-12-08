@@ -24,9 +24,13 @@ test("all repository /content files load cleanly and pass Zod validation", () =>
   const experience = getExperience();
   assert.ok(experience.length >= 2);
   assert.ok(experience[0].start >= experience[1].start);
+  const fpt = experience.find((item) => item.id === "fpt-internship");
+  assert.equal(fpt?.logo?.src, "/images/logos/fpt-university.svg");
+  assert.equal(fpt?.countryFlag?.src, "/images/flags/vietnam.svg");
 
   const education = getEducation();
   assert.ok(education.length >= 1);
+  assert.equal(education[0]?.logo?.src, "/images/logos/dypiu-pune.png");
 
   const certifications = getCertifications();
   assert.ok(Array.isArray(certifications));

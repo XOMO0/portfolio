@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { ArrowUpRight, Award, GraduationCap, User } from "lucide-react";
 import Link from "next/link";
+import { EducationCard } from "@/components/education-card";
 import { FloatingNav } from "@/components/floating-nav";
 import { AnimatedCounter } from "@/components/motion/animated-text";
 import { Reveal } from "@/components/reveal";
 import { SiteFooter } from "@/components/site-footer";
-import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { IconBadge } from "@/components/ui/icon-badge";
 import { getCertifications, getEducation, getExperience, getProfile, getProjects, getSkills } from "@/lib/content";
@@ -76,27 +76,12 @@ export default function AboutPage() {
               <span>Education</span>
             </p>
             {education.map((item) => (
-              <Card className="education-card education-page-card" key={item.id}>
-                <div className="education-card-head">
-                  <IconBadge icon={GraduationCap} size={17} tone="accent" />
-                  <div>
-                    <h2>
-                      {item.degree}
-                      {item.specialization ? ` · ${item.specialization}` : ""}
-                    </h2>
-                    <p>{item.institution}</p>
-                  </div>
-                  {item.endYear ? <Badge variant="outline">{item.endYear}</Badge> : null}
-                </div>
-                {item.grade ? <p className="edu-highlight">Grade: {item.grade}</p> : null}
-                {item.highlights ? <p className="edu-desc">{item.highlights}</p> : null}
-                {item.certificate ? (
-                  <Link className="text-link ui-link-underline" href={item.certificate} target="_blank">
-                    <span>Open certificate</span>
-                    <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
-                  </Link>
-                ) : null}
-              </Card>
+              <EducationCard
+                key={item.id}
+                item={item}
+                className="education-page-card"
+                headingAs="h2"
+              />
             ))}
           </div>
         </section>

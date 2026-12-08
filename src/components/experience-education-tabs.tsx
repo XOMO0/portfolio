@@ -1,10 +1,9 @@
 "use client";
 
-import { ArrowUpRight, Award, BriefcaseBusiness, GraduationCap } from "lucide-react";
-import Link from "next/link";
+import { Award, BriefcaseBusiness, GraduationCap } from "lucide-react";
 import { useState } from "react";
+import { EducationCard } from "@/components/education-card";
 import { ExperienceTimeline } from "@/components/experience-timeline";
-import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { IconBadge } from "@/components/ui/icon-badge";
 import type { CertificationItem, EducationItem, ExperienceItem } from "@/lib/content";
@@ -52,27 +51,7 @@ export function ExperienceEducationTabs({
       ) : (
         <div role="tabpanel" aria-label="Education and Certifications" className="edu-panel-stack">
           {education.map((item) => (
-            <Card key={item.id} className="education-card">
-              <div className="education-card-head">
-                <IconBadge icon={GraduationCap} size={17} tone="accent" />
-                <div>
-                  <h3>
-                    {item.degree}
-                    {item.specialization ? ` · ${item.specialization}` : ""}
-                  </h3>
-                  <p>{item.institution}</p>
-                </div>
-                {item.endYear ? <Badge variant="outline">{item.endYear}</Badge> : null}
-              </div>
-              {item.grade ? <p className="edu-highlight">Grade: {item.grade}</p> : null}
-              {item.highlights ? <p className="edu-desc">{item.highlights}</p> : null}
-              {item.certificate ? (
-                <Link className="text-link ui-link-underline" href={item.certificate} target="_blank">
-                  <span>Open certificate</span>
-                  <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
-                </Link>
-              ) : null}
-            </Card>
+            <EducationCard key={item.id} item={item} />
           ))}
 
           {certifications.length ? (

@@ -13,7 +13,18 @@
       "Developed lightweight computer vision pipelines covering face detection, embedding generation, and identity matching."
     ],
     "tech": ["Python", "OpenCV", "Computer Vision"],
-    "logo": null
+    "logo": {
+      "src": "/images/logos/fpt-university.svg",
+      "width": 156,
+      "height": 98,
+      "alt": "FPT University logo"
+    },
+    "countryFlag": {
+      "src": "/images/flags/vietnam.svg",
+      "width": 900,
+      "height": 600,
+      "alt": "Vietnam flag"
+    }
   },
   {
     "id": "labmentix-internship",
@@ -30,7 +41,17 @@
       "Tracked machine learning experiments, parameters, and evaluation metrics with MLflow for reproducibility."
     ],
     "tech": ["Power BI", "DAX", "Scikit-learn", "MLflow"],
-    "logo": null
+    "logo": {
+      "src": "/images/logos/labmentix.png",
+      "width": 168,
+      "height": 168,
+      "alt": "Labmentix logo"
+    },
+    "countryFlag": {
+      "src": "/images/flags/india.svg",
+      "width": 900,
+      "height": 600,
+      "alt": "India flag"
+    }
   }
 ]
-

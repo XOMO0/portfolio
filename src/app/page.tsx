@@ -11,15 +11,14 @@ import {
   Phone,
   Wrench,
 } from "lucide-react";
-import Link from "next/link";
 import { ContactForm } from "@/components/contact-form";
+import { EducationCard } from "@/components/education-card";
 import { ExperienceTimeline } from "@/components/experience-timeline";
 import { FloatingNav } from "@/components/floating-nav";
 import { HeroSection } from "@/components/hero-section";
 import { ProjectExplorer } from "@/components/project-explorer";
 import { Reveal } from "@/components/reveal";
 import { SiteFooter } from "@/components/site-footer";
-import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { IconBadge } from "@/components/ui/icon-badge";
@@ -126,27 +125,7 @@ export default function Home() {
               <div className="edu-stack">
                 {content.education.map((item) => (
                   <Reveal key={item.id}>
-                    <Card className="education-card">
-                      <div className="education-card-head">
-                        <IconBadge icon={GraduationCap} size={17} tone="accent" />
-                        <div>
-                          <h3>
-                            {item.degree}
-                            {item.specialization ? ` · ${item.specialization}` : ""}
-                          </h3>
-                          <p>{item.institution}</p>
-                        </div>
-                        {item.endYear ? <Badge variant="outline">{item.endYear}</Badge> : null}
-                      </div>
-                      {item.grade ? <p className="edu-highlight">Grade: {item.grade}</p> : null}
-                      {item.highlights ? <p className="edu-desc">{item.highlights}</p> : null}
-                      {item.certificate ? (
-                        <Link className="text-link ui-link-underline" href={item.certificate} target="_blank">
-                          <span>View certificate</span>
-                          <ArrowUpRight size={13} strokeWidth={1.5} aria-hidden="true" />
-                        </Link>
-                      ) : null}
-                    </Card>
+                    <EducationCard item={item} linkLabel="View certificate" />
                   </Reveal>
                 ))}
 

@@ -8,7 +8,18 @@
     "endYear": 2025,
     "grade": null,
     "highlights": "Bachelor of Technology in Computer Science and Engineering (Data Science).",
-    "certificate": null
+    "certificate": null,
+    "logo": {
+      "src": "/images/logos/dypiu-pune.png",
+      "width": 160,
+      "height": 160,
+      "alt": "D Y Patil International University, Pune logo"
+    },
+    "countryFlag": {
+      "src": "/images/flags/india.svg",
+      "width": 900,
+      "height": 600,
+      "alt": "India flag"
+    }
   }
 ]
-

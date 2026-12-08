@@ -21,9 +21,12 @@ function main() {
 
   for (const exp of getExperience()) {
     if (exp.logo) assertPublicAssetExists(exp.logo.src, `content/experience.json (${exp.id}.logo)`, missing);
+    if (exp.countryFlag) assertPublicAssetExists(exp.countryFlag.src, `content/experience.json (${exp.id}.countryFlag)`, missing);
   }
 
   for (const edu of getEducation()) {
+    if (edu.logo) assertPublicAssetExists(edu.logo.src, `content/education.json (${edu.id}.logo)`, missing);
+    if (edu.countryFlag) assertPublicAssetExists(edu.countryFlag.src, `content/education.json (${edu.id}.countryFlag)`, missing);
     if (edu.certificate) assertPublicAssetExists(edu.certificate, `content/education.json (${edu.id}.certificate)`, missing);
   }
 
