@@ -1,7 +1,6 @@
 import {
   ArrowRight,
   ArrowUpRight,
-  Award,
   BriefcaseBusiness,
   Code2,
   FolderKanban,
@@ -11,6 +10,7 @@ import {
   Phone,
   Wrench,
 } from "lucide-react";
+import { CertificatesByLocation } from "@/components/certificates-by-location";
 import { ContactForm } from "@/components/contact-form";
 import { EducationCard } from "@/components/education-card";
 import { ExperienceTimeline } from "@/components/experience-timeline";
@@ -125,25 +125,11 @@ export default function Home() {
               <div className="edu-stack">
                 {content.education.map((item) => (
                   <Reveal key={item.id}>
-                    <EducationCard item={item} linkLabel="View certificate" />
+                    <EducationCard item={item} linkLabel="Degree Certificate" />
                   </Reveal>
                 ))}
 
-                {content.certifications.length ? (
-                  <div className="cert-badge-grid">
-                    {content.certifications.map((cert) => (
-                      <Card key={cert.id} className="cert-compact-card">
-                        <IconBadge icon={Award} size={15} tone="blue" />
-                        <div>
-                          <strong>{cert.title}</strong>
-                          <span>
-                            {[cert.issuer, cert.year].filter(Boolean).join(" · ")}
-                          </span>
-                        </div>
-                      </Card>
-                    ))}
-                  </div>
-                ) : null}
+                <CertificatesByLocation certifications={content.certifications} />
               </div>
             </div>
 

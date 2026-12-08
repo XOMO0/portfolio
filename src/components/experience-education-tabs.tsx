@@ -1,11 +1,10 @@
 "use client";
 
-import { Award, BriefcaseBusiness, GraduationCap } from "lucide-react";
+import { BriefcaseBusiness, GraduationCap } from "lucide-react";
 import { useState } from "react";
+import { CertificatesByLocation } from "@/components/certificates-by-location";
 import { EducationCard } from "@/components/education-card";
 import { ExperienceTimeline } from "@/components/experience-timeline";
-import { Card } from "@/components/ui/card";
-import { IconBadge } from "@/components/ui/icon-badge";
 import type { CertificationItem, EducationItem, ExperienceItem } from "@/lib/content";
 
 export function ExperienceEducationTabs({
@@ -54,21 +53,7 @@ export function ExperienceEducationTabs({
             <EducationCard key={item.id} item={item} />
           ))}
 
-          {certifications.length ? (
-            <div className="cert-badge-grid">
-              {certifications.map((cert) => (
-                <Card key={cert.id} className="cert-compact-card">
-                  <IconBadge icon={Award} size={16} tone="blue" />
-                  <div>
-                    <strong>{cert.title}</strong>
-                    <span>
-                      {[cert.issuer, cert.year].filter(Boolean).join(" · ")}
-                    </span>
-                  </div>
-                </Card>
-              ))}
-            </div>
-          ) : null}
+          <CertificatesByLocation certifications={certifications} />
         </div>
       )}
     </div>

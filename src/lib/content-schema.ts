@@ -47,19 +47,26 @@ export const profileSchema = z.object({
   siteDescription: z.string().trim().max(300),
 });
 
+const documentLinkSchema = z.object({
+  title: z.string().trim().min(2).max(140),
+  kind: z.string().trim().min(2).max(60).default("Certificate"),
+  file: localAssetPath,
+});
+
 export const experienceItemSchema = z.object({
   id: z.string().trim().min(1).max(80),
   role: z.string().trim().min(2).max(140),
   company: z.string().trim().min(2).max(180),
   type: z.enum(["Internship", "Full-time", "Part-time", "Contract"]),
   start: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD date format."),
-  end: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD date format.").nullable(),
+  end: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD date format."),
   location: z.string().trim().max(120).nullable().optional(),
   description: z.string().trim().max(1000).nullable().optional(),
   bullets: z.array(z.string().trim().min(1).max(500)).min(1).max(8),
   tech: z.array(z.string().trim().min(1).max(60)).default([]),
   logo: imageAssetSchema.nullable().optional(),
   countryFlag: imageAssetSchema.nullable().optional(),
+  documents: z.array(documentLinkSchema).default([]),
 });
 
 export const experienceListSchema = z.array(experienceItemSchema);
@@ -84,6 +91,9 @@ export const certificationItemSchema = z.object({
   id: z.string().trim().min(1).max(80),
   title: z.string().trim().min(2).max(180),
   issuer: z.string().trim().min(2).max(180),
+  kind: z.string().trim().max(60).nullable().optional(),
+  location: z.string().trim().max(120).nullable().optional(),
+  countryFlag: imageAssetSchema.nullable().optional(),
   year: z.union([z.number().int().min(1950).max(2100), z.string().trim().min(4).max(20)]),
   link: httpsUrl.nullable().optional(),
   certificate: localAssetPath.nullable().optional(),

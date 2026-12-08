@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { ArrowUpRight, Award, GraduationCap, User } from "lucide-react";
 import Link from "next/link";
+import { CertificatesByLocation } from "@/components/certificates-by-location";
 import { EducationCard } from "@/components/education-card";
 import { FloatingNav } from "@/components/floating-nav";
 import { AnimatedCounter } from "@/components/motion/animated-text";
 import { Reveal } from "@/components/reveal";
 import { SiteFooter } from "@/components/site-footer";
-import { Card } from "@/components/ui/card";
-import { IconBadge } from "@/components/ui/icon-badge";
 import { getCertifications, getEducation, getExperience, getProfile, getProjects, getSkills } from "@/lib/content";
 
 export const dynamic = "force-static";
@@ -94,30 +93,7 @@ export default function AboutPage() {
                 <Award size={13} strokeWidth={1.5} aria-hidden="true" />
                 <span>Certifications</span>
               </p>
-              <div className="certification-list">
-                {certifications.map((item) => (
-                  <Card key={item.id} className="cert-card">
-                    <IconBadge icon={Award} size={17} tone="accent" />
-                    <span>{item.year}</span>
-                    <h2>{item.title}</h2>
-                    <p>{item.issuer}</p>
-                    <div className="cert-links">
-                      {item.link ? (
-                        <a className="text-link ui-link-underline" href={item.link} target="_blank" rel="noopener noreferrer">
-                          <span>View credential</span>
-                          <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
-                        </a>
-                      ) : null}
-                      {item.certificate ? (
-                        <Link className="text-link ui-link-underline" href={item.certificate} target="_blank">
-                          <span>Open certificate PDF</span>
-                          <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
-                        </Link>
-                      ) : null}
-                    </div>
-                  </Card>
-                ))}
-              </div>
+              <CertificatesByLocation certifications={certifications} />
             </div>
           </section>
         ) : null}

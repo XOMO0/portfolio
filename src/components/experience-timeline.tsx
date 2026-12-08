@@ -5,6 +5,7 @@ import { BriefcaseBusiness, Calendar, MapPin } from "lucide-react";
 import Image from "next/image";
 import { useRef } from "react";
 import { Reveal } from "@/components/reveal";
+import { CertificateDocLinks } from "@/components/certificate-viewer";
 import { Badge } from "@/components/ui/badge";
 import { IconBadge } from "@/components/ui/icon-badge";
 import type { ExperienceItem } from "@/lib/content";
@@ -105,6 +106,13 @@ export function ExperienceTimeline({ items }: { items: ExperienceItem[] }) {
                   <TechChip key={technology} name={technology} />
                 ))}
               </div>
+
+              {item.documents?.length ? (
+                <CertificateDocLinks
+                  subtitle={[item.company, item.location, formatRange(item.start, item.end)].filter(Boolean).join(" · ")}
+                  documents={item.documents}
+                />
+              ) : null}
             </div>
           </Reveal>
         );

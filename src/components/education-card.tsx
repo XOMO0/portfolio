@@ -1,6 +1,6 @@
-import { ArrowUpRight, GraduationCap } from "lucide-react";
+import { GraduationCap } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import { CertificateDocLinks } from "@/components/certificate-viewer";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { IconBadge } from "@/components/ui/icon-badge";
@@ -10,7 +10,7 @@ export function EducationCard({
   item,
   className = "",
   headingAs = "h3",
-  linkLabel = "Open certificate",
+  linkLabel = "Degree Certificate",
 }: {
   item: EducationItem;
   className?: string;
@@ -61,10 +61,16 @@ export function EducationCard({
       {item.grade ? <p className="edu-highlight">Grade: {item.grade}</p> : null}
       {item.highlights ? <p className="edu-desc">{item.highlights}</p> : null}
       {item.certificate ? (
-        <Link className="text-link ui-link-underline" href={item.certificate} target="_blank">
-          <span>{linkLabel}</span>
-          <ArrowUpRight size={13} strokeWidth={1.5} aria-hidden="true" />
-        </Link>
+        <CertificateDocLinks
+          subtitle={[item.institution, item.endYear].filter(Boolean).join(" · ")}
+          documents={[
+            {
+              title: linkLabel,
+              kind: "Degree Certificate",
+              file: item.certificate,
+            },
+          ]}
+        />
       ) : null}
     </Card>
   );

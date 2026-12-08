@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 4 142 150" width="142" height="150" role="img" aria-label="D Y Patil International University, Pune logo">
+  <!-- Orange forward triangle -->
+  <path fill="#dc4e0c" d="M120 9 C117 6, 115 8, 115 12 L115 57 C115 61, 117 62, 120 59 L144 37 C146 35, 146 33, 144 31 Z"/>
+
+  <!-- Sky-blue left triangle -->
+  <path fill="#0091da" d="M12 31 L43 58 Q47 62 43 66 L12 97 Z"/>
+
+  <!-- Golden-yellow lower right shield arc -->
+  <path fill="#efa106" d="M103 81 L103 97 C103 109, 96 120, 84 128 L57 149 L46 139 L100 84 Z"/>
+
+  <!-- Emerald green central shield runner with clean cutout head and bent-arm notch -->
+  <path fill="#009e4d" fill-rule="evenodd" d="M29 29 L104 29 L104 61 L55 110 L51 106 L64 93 L55 84 L47 92 L50 95 L38 107 L44 113 L33 129 L18 114 L38 94 C41 91, 40 86, 36 82 L41 77 C45 81, 49 81, 52 78 L60 70 C57 63, 51 54, 46 49 Z M73 63 A8 8 0 1 0 73 79 A8 8 0 1 0 73 63 Z"/>
+</svg>

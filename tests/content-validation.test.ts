@@ -25,15 +25,21 @@ test("all repository /content files load cleanly and pass Zod validation", () =>
   assert.ok(experience.length >= 2);
   assert.ok(experience[0].start >= experience[1].start);
   const fpt = experience.find((item) => item.id === "fpt-internship");
+  assert.equal(fpt?.location, "Da Nang, Vietnam");
   assert.equal(fpt?.logo?.src, "/images/logos/fpt-university.svg");
   assert.equal(fpt?.countryFlag?.src, "/images/flags/vietnam.svg");
+  assert.equal(fpt?.documents[0]?.file, "/certificates/fpt-university-internship-da-nang.pdf");
 
   const education = getEducation();
   assert.ok(education.length >= 1);
-  assert.equal(education[0]?.logo?.src, "/images/logos/dypiu-pune.png");
+  assert.equal(education[0]?.logo?.src, "/images/logos/dypiu-pune.svg");
+  assert.equal(education[0]?.certificate, "/certificates/dypiu-btech-degree.pdf");
 
   const certifications = getCertifications();
-  assert.ok(Array.isArray(certifications));
+  assert.equal(certifications.length, 7);
+  assert.ok(certifications.some((c) => c.location === "Da Nang, Vietnam"));
+  assert.ok(certifications.some((c) => c.location === "Pune, India"));
+  assert.ok(certifications.some((c) => c.location === "Online"));
 
   const skills = getSkillCategories();
   assert.ok(skills.length >= 1);

@@ -6,7 +6,7 @@
     "type": "Internship",
     "start": "2025-12-01",
     "end": "2026-01-31",
-    "location": "Vietnam",
+    "location": "Da Nang, Vietnam",
     "description": "Engineered real-time face recognition and lightweight computer vision pipelines for CPU environments.",
     "bullets": [
       "Built a real-time face recognition system using Python and OpenCV optimized for CPU deployment without dedicated GPUs.",
@@ -24,7 +24,14 @@
       "width": 900,
       "height": 600,
       "alt": "Vietnam flag"
-    }
+    },
+    "documents": [
+      {
+        "title": "Internship Completion Certificate",
+        "kind": "Completion Certificate",
+        "file": "/certificates/fpt-university-internship-da-nang.pdf"
+      }
+    ]
   },
   {
     "id": "labmentix-internship",
@@ -52,6 +59,23 @@
       "width": 900,
       "height": 600,
       "alt": "India flag"
-    }
+    },
+    "documents": [
+      {
+        "title": "Experience Letter",
+        "kind": "Experience Letter",
+        "file": "/certificates/labmentix-experience-letter.pdf"
+      },
+      {
+        "title": "Letter of Recommendation",
+        "kind": "Recommendation",
+        "file": "/certificates/labmentix-recommendation-letter.pdf"
+      },
+      {
+        "title": "Internship Offer Letter",
+        "kind": "Offer Letter",
+        "file": "/certificates/labmentix-offer-letter.pdf"
+      }
+    ]
   }
 ]

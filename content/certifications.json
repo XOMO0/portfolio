@@ -1,2 +1,104 @@
-[]
-
+[
+  {
+    "id": "fpt-internship-da-nang",
+    "title": "Experiential Project-Based Learning Program (Internship)",
+    "issuer": "FPT Education Global · FPT University",
+    "kind": "Internship",
+    "location": "Da Nang, Vietnam",
+    "countryFlag": {
+      "src": "/images/flags/vietnam.svg",
+      "width": 900,
+      "height": 600,
+      "alt": "Vietnam flag"
+    },
+    "year": "Dec 2025 – Jan 2026",
+    "link": null,
+    "certificate": "/certificates/fpt-university-internship-da-nang.pdf"
+  },
+  {
+    "id": "dypiu-btech-degree",
+    "title": "B.Tech in Computer Science & Engineering (Data Science)",
+    "issuer": "D Y Patil International University, Akurdi",
+    "kind": "Degree",
+    "location": "Pune, India",
+    "countryFlag": {
+      "src": "/images/flags/india.svg",
+      "width": 900,
+      "height": 600,
+      "alt": "India flag"
+    },
+    "year": "2025",
+    "link": null,
+    "certificate": "/certificates/dypiu-btech-degree.pdf"
+  },
+  {
+    "id": "labmentix-experience-letter",
+    "title": "Data Science Internship — Experience Letter",
+    "issuer": "Labmentix Pvt. Ltd.",
+    "kind": "Experience Letter",
+    "location": "Pune, India",
+    "countryFlag": {
+      "src": "/images/flags/india.svg",
+      "width": 900,
+      "height": 600,
+      "alt": "India flag"
+    },
+    "year": "Aug 2025 – Feb 2026",
+    "link": null,
+    "certificate": "/certificates/labmentix-experience-letter.pdf"
+  },
+  {
+    "id": "labmentix-recommendation-letter",
+    "title": "Data Science Internship — Letter of Recommendation",
+    "issuer": "Labmentix Pvt. Ltd.",
+    "kind": "Recommendation",
+    "location": "Pune, India",
+    "countryFlag": {
+      "src": "/images/flags/india.svg",
+      "width": 900,
+      "height": 600,
+      "alt": "India flag"
+    },
+    "year": "Feb 2026",
+    "link": null,
+    "certificate": "/certificates/labmentix-recommendation-letter.pdf"
+  },
+  {
+    "id": "labmentix-offer-letter",
+    "title": "Data Science with AI Intern — Offer Letter",
+    "issuer": "Labmentix Edtech Pvt. Ltd.",
+    "kind": "Offer Letter",
+    "location": "Pune, India",
+    "countryFlag": {
+      "src": "/images/flags/india.svg",
+      "width": 900,
+      "height": 600,
+      "alt": "India flag"
+    },
+    "year": "Jul 2025",
+    "link": null,
+    "certificate": "/certificates/labmentix-offer-letter.pdf"
+  },
+  {
+    "id": "anthropic-ai-fluency",
+    "title": "AI Fluency: Framework & Foundations",
+    "issuer": "Anthropic",
+    "kind": "Certificate",
+    "location": "Online",
+    "countryFlag": null,
+    "year": "2026",
+    "link": null,
+    "certificate": "/certificates/anthropic-ai-fluency.pdf"
+  },
+  {
+    "id": "anthropic-claude-101",
+    "title": "Claude 101",
+    "issuer": "Anthropic",
+    "kind": "Certificate",
+    "location": "Online",
+    "countryFlag": null,
+    "year": "2026",
+    "link": null,
+    "certificate": "/certificates/anthropic-claude-101.pdf"
+  }
+]
