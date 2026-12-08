@@ -6,6 +6,7 @@ import { MarkdownContent } from "@/components/markdown-content";
 import { AnimatedCounter } from "@/components/motion/animated-text";
 import { Reveal } from "@/components/reveal";
 import { SiteFooter } from "@/components/site-footer";
+import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { IconBadge } from "@/components/ui/icon-badge";
 import { getSiteContent } from "@/lib/content";
@@ -79,13 +80,19 @@ export default async function AboutPage() {
             </p>
             {education.map((item) => (
               <Card className="education-card education-page-card" key={item.id}>
-                <span className="education-kicker">{item.passing_year ?? ""}</span>
-                <h2>
-                  {item.degree}
-                  {item.specialization ? ` - ${item.specialization}` : ""}
-                </h2>
-                <p>{item.institution}</p>
-                {item.description ? <p>{item.description}</p> : null}
+                <div className="education-card-head">
+                  <IconBadge icon={GraduationCap} size={17} tone="accent" />
+                  <div>
+                    <h2>
+                      {item.degree}
+                      {item.specialization ? ` · ${item.specialization}` : ""}
+                    </h2>
+                    <p>{item.institution}</p>
+                  </div>
+                  {item.passing_year ? <Badge variant="outline">{item.passing_year}</Badge> : null}
+                </div>
+                {item.grade ? <p className="edu-highlight">Grade: {item.grade}</p> : null}
+                {item.description ? <p className="edu-desc">{item.description}</p> : null}
                 {item.certificate_url ? (
                   <Link className="text-link ui-link-underline" href={item.certificate_url} target="_blank">
                     <span>Open certificate</span>

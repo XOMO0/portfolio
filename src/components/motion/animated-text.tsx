@@ -3,7 +3,6 @@
 import { AnimatePresence, motion, useInView } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { DURATION, EASE_OUT, maskLineVariants } from "@/lib/motion";
-import { TechChip } from "@/lib/tech-icons";
 import { useHydratedReducedMotion } from "@/lib/use-reduced-motion";
 
 export function MaskTextReveal({
@@ -49,7 +48,7 @@ export function MaskTextReveal({
               variants={maskLineVariants}
               initial="hidden"
               animate="visible"
-              transition={{ duration: DURATION.slow, delay: index * 0.07, ease: EASE_OUT }}
+              transition={{ duration: DURATION.slow, delay: index * 0.06, ease: EASE_OUT }}
             >
               {word}
             </motion.span>
@@ -110,7 +109,7 @@ export function AnimatedCounter({
   useEffect(() => {
     if (reduceMotion || !inView) return;
     let frame = 0;
-    const duration = 850;
+    const duration = 800;
     const start = performance.now();
     const tick = (now: number) => {
       const progress = Math.min(1, (now - start) / duration);
@@ -131,31 +130,6 @@ export function AnimatedCounter({
         {suffix}
       </strong>
       <span className="stat-counter-label">{label}</span>
-    </div>
-  );
-}
-
-export function TechMarquee({ items }: { items: string[] }) {
-  const reduceMotion = useHydratedReducedMotion();
-  if (!items.length) return null;
-
-  if (reduceMotion) {
-    return (
-      <div className="tech-marquee-static" aria-label="Core technologies">
-        {items.map((item) => (
-          <TechChip key={item} name={item} />
-        ))}
-      </div>
-    );
-  }
-
-  return (
-    <div className="tech-marquee" aria-label="Core technologies">
-      <div className="tech-marquee-track">
-        {[...items, ...items].map((item, idx) => (
-          <TechChip key={`${item}-${idx}`} name={item} />
-        ))}
-      </div>
     </div>
   );
 }

@@ -2,14 +2,14 @@
 
 import { motion, useMotionValueEvent, useScroll } from "framer-motion";
 import {
+  ArrowDownToLine,
   BriefcaseBusiness,
   FolderKanban,
-  Home,
+  GraduationCap,
   Mail,
   Menu,
   Moon,
   Sun,
-  User,
   Wrench,
   X,
 } from "lucide-react";
@@ -21,18 +21,17 @@ import { DURATION, EASE_OUT } from "@/lib/motion";
 import { useHydratedReducedMotion } from "@/lib/use-reduced-motion";
 
 const links = [
-  { label: "Home", id: "home", route: "/", icon: Home },
-  { label: "Projects", id: "projects", route: "/projects", icon: FolderKanban },
+  { label: "Work", id: "work", route: "/projects", icon: FolderKanban },
   { label: "Experience", id: "experience", route: "/experience", icon: BriefcaseBusiness },
+  { label: "Education", id: "education", route: "/about", icon: GraduationCap },
   { label: "Skills", id: "skills", route: "/skills", icon: Wrench },
-  { label: "About", id: "about", route: "/about", icon: User },
   { label: "Contact", id: "contact", route: "/contact", icon: Mail },
 ];
 
 export function FloatingNav() {
   const pathname = usePathname();
   const reduceMotion = useHydratedReducedMotion();
-  const [scrollActive, setScrollActive] = useState("home");
+  const [scrollActive, setScrollActive] = useState("work");
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -49,8 +48,8 @@ export function FloatingNav() {
       setHidden(false);
       return;
     }
-    if (latest > previous + 8) setHidden(true);
-    else if (latest < previous - 8) setHidden(false);
+    if (latest > previous + 10) setHidden(true);
+    else if (latest < previous - 10) setHidden(false);
   });
 
   useEffect(() => {
@@ -64,7 +63,7 @@ export function FloatingNav() {
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
         if (visible) setScrollActive(visible.target.id);
       },
-      { rootMargin: "-22% 0px -60% 0px", threshold: [0, 0.2, 0.5, 0.8] },
+      { rootMargin: "-22% 0px -58% 0px", threshold: [0, 0.25, 0.5, 0.8] },
     );
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
@@ -148,8 +147,16 @@ export function FloatingNav() {
                 </a>
               );
             })}
+            <Link href="/resume" className="nav-resume-mobile" onClick={() => setOpen(false)}>
+              <ArrowDownToLine size={14} strokeWidth={1.5} aria-hidden="true" />
+              <span>Resume</span>
+            </Link>
           </div>
           <span className="nav-divider" aria-hidden="true" />
+          <Link href="/resume" className="nav-resume-btn">
+            <ArrowDownToLine size={14} strokeWidth={1.5} aria-hidden="true" />
+            <span>Resume</span>
+          </Link>
           <button
             type="button"
             className="theme-toggle"

@@ -1,15 +1,19 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowDown, ArrowRight, ArrowUpRight, BriefcaseBusiness, Code2, FileText, MapPin, Sparkles } from "lucide-react";
-import { useRef, type MouseEvent } from "react";
-import { MarkdownContent } from "@/components/markdown-content";
+import {
+  ArrowDownToLine,
+  ArrowRight,
+  BriefcaseBusiness,
+  Code2,
+  GraduationCap,
+  Mail,
+  MapPin,
+} from "lucide-react";
 import { MaskTextReveal, RotatingRole } from "@/components/motion/animated-text";
-import { Magnetic } from "@/components/motion/magnetic";
 import { ButtonLink } from "@/components/ui/button";
 import { DURATION, EASE_OUT } from "@/lib/motion";
 import type { SocialLinkItem } from "@/lib/content";
-import { useFinePointer } from "@/lib/use-fine-pointer";
 import { useHydratedReducedMotion } from "@/lib/use-reduced-motion";
 
 export function HeroSection({
@@ -19,6 +23,10 @@ export function HeroSection({
   summary,
   resumeUrl,
   socialLinks,
+  email,
+  degreeLabel,
+  internshipCount,
+  topTech,
 }: {
   name: string;
   location: string;
@@ -26,17 +34,12 @@ export function HeroSection({
   summary: string;
   resumeUrl: string | null;
   socialLinks: SocialLinkItem[];
+  email: string;
+  degreeLabel: string | null;
+  internshipCount: number;
+  topTech: string[];
 }) {
-  const sectionRef = useRef<HTMLElement>(null);
   const reduceMotion = useHydratedReducedMotion();
-  const finePointer = useFinePointer();
-
-  function handleMouseMove(event: MouseEvent<HTMLElement>) {
-    if (reduceMotion || !finePointer || !sectionRef.current) return;
-    const rect = sectionRef.current.getBoundingClientRect();
-    sectionRef.current.style.setProperty("--spot-x", `${event.clientX - rect.left}px`);
-    sectionRef.current.style.setProperty("--spot-y", `${event.clientY - rect.top}px`);
-  }
 
   const parsedRoles = headline
     .split("|")
@@ -45,41 +48,25 @@ export function HeroSection({
   const roles =
     parsedRoles.length > 1
       ? parsedRoles
-      : [...parsedRoles, "AI Developer", "Computer Vision Engineer", "Software Builder"].slice(0, 4);
+      : [...parsedRoles, "AI Developer", "Computer Vision Engineer"].slice(0, 3);
 
-  const firstName = name.split(" ")[0] || "Monish";
+  const quickFacts = [
+    location ? { icon: MapPin, text: location } : null,
+    degreeLabel ? { icon: GraduationCap, text: degreeLabel } : null,
+    internshipCount > 0 ? { icon: BriefcaseBusiness, text: `${internshipCount} Internships` } : null,
+    topTech.length ? { icon: Code2, text: topTech.slice(0, 3).join(" · ") } : null,
+  ].filter(Boolean) as Array<{ icon: typeof MapPin; text: string }>;
 
   return (
-    <section
-      ref={sectionRef}
-      className="hero-section"
-      id="home"
-      onMouseMove={handleMouseMove}
-    >
+    <section className="hero-section" id="home">
       <div className="hero-grid-bg" aria-hidden="true" />
-      <div className="hero-spotlight" aria-hidden="true" />
       <div className="hero-glow hero-glow-purple" aria-hidden="true" />
       <div className="hero-glow hero-glow-blue" aria-hidden="true" />
 
       <div className="hero-content">
-        <motion.p
-          className="eyebrow"
-          initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: DURATION.base, ease: EASE_OUT }}
-        >
-          <span className="eyebrow-line" aria-hidden="true" />
-          <MapPin size={13} strokeWidth={1.5} aria-hidden="true" />
-          <span>{location || "Pune, India"}</span>
-          <span className="hero-availability">
-            <Sparkles size={12} strokeWidth={1.5} aria-hidden="true" />
-            Available for impactful work
-          </span>
-        </motion.p>
-
         <MaskTextReveal
-          text={`Hey, I'm ${firstName}.`}
-          accentWord={`${firstName}.`}
+          text={name}
+          accentWord={name.split(" ")[1] ?? name}
           className="hero-headline"
           as="h1"
         />
@@ -88,67 +75,83 @@ export function HeroSection({
           <RotatingRole roles={roles} />
         </div>
 
-        <motion.div
+        <motion.p
           className="hero-intro"
-          initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+          initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: DURATION.base, delay: 0.16, ease: EASE_OUT }}
+          transition={{ duration: DURATION.base, delay: 0.12, ease: EASE_OUT }}
         >
-          <MarkdownContent content={summary} />
+          {summary}
+        </motion.p>
+
+        <motion.div
+          className="hero-quick-facts"
+          initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: DURATION.base, delay: 0.18, ease: EASE_OUT }}
+        >
+          {quickFacts.map((fact) => {
+            const Icon = fact.icon;
+            return (
+              <span key={fact.text} className="ui-tech-chip">
+                <Icon size={13} strokeWidth={1.5} aria-hidden="true" />
+                <span>{fact.text}</span>
+              </span>
+            );
+          })}
         </motion.div>
 
         <motion.div
           className="hero-actions"
-          initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+          initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: DURATION.base, delay: 0.24, ease: EASE_OUT }}
+          transition={{ duration: DURATION.base, delay: 0.22, ease: EASE_OUT }}
         >
-          <Magnetic>
-            <ButtonLink href="#projects" variant="primary" size="lg" className="btn-arrow-slide">
-              <span>View my work</span>
-              <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" />
-            </ButtonLink>
-          </Magnetic>
-          <Magnetic strength={0.14}>
-            <ButtonLink href="#contact" variant="secondary" size="lg">
-              <span>Get in touch</span>
-            </ButtonLink>
-          </Magnetic>
+          <ButtonLink href="#work" variant="primary" size="lg" className="btn-arrow-slide">
+            <span>View my work</span>
+            <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" />
+          </ButtonLink>
           {resumeUrl ? (
-            <ButtonLink href={resumeUrl} variant="ghost" size="lg" external>
-              <FileText size={16} strokeWidth={1.5} aria-hidden="true" />
-              <span>Resume</span>
-              <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
+            <ButtonLink href={resumeUrl} variant="secondary" size="lg" external>
+              <ArrowDownToLine size={16} strokeWidth={1.5} aria-hidden="true" />
+              <span>Download resume</span>
             </ButtonLink>
           ) : null}
+          <ButtonLink href="#contact" variant="ghost" size="lg">
+            <span>Contact me</span>
+          </ButtonLink>
         </motion.div>
 
         <motion.div
           className="hero-links"
           initial={reduceMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: DURATION.base, delay: 0.32, ease: EASE_OUT }}
+          transition={{ duration: DURATION.base, delay: 0.28, ease: EASE_OUT }}
         >
+          {email ? (
+            <a href={`mailto:${email}`} className="ui-link-underline">
+              <Mail size={15} strokeWidth={1.5} aria-hidden="true" />
+              <span>{email}</span>
+            </a>
+          ) : null}
           {socialLinks.map((item) => (
-            <a href={item.url} target="_blank" rel="noopener noreferrer" key={item.id} className="ui-link-underline">
+            <a
+              href={item.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              key={item.id}
+              className="ui-link-underline"
+            >
               {item.label.toLowerCase().includes("github") ? (
-                <Code2 size={16} strokeWidth={1.5} aria-hidden="true" />
+                <Code2 size={15} strokeWidth={1.5} aria-hidden="true" />
               ) : (
-                <BriefcaseBusiness size={16} strokeWidth={1.5} aria-hidden="true" />
+                <BriefcaseBusiness size={15} strokeWidth={1.5} aria-hidden="true" />
               )}
               <span>{item.label}</span>
-              <ArrowUpRight size={12} strokeWidth={1.5} aria-hidden="true" />
             </a>
           ))}
         </motion.div>
       </div>
-
-      <a className="hero-scroll" href="#projects">
-        <span aria-hidden="true">
-          <ArrowDown size={15} strokeWidth={1.5} />
-        </span>
-        Scroll to explore
-      </a>
     </section>
   );
 }

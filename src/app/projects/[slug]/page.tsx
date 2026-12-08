@@ -8,8 +8,10 @@ import {
   Compass,
   ExternalLink,
   Layers,
+  ListChecks,
   Play,
   Target,
+  UserCheck,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -66,6 +68,9 @@ export default async function ProjectPage({ params }: Props) {
   const nextProject = currentIndex < projects.length - 1 ? projects[currentIndex + 1] : null;
   const videoUrl = getVideoEmbedUrl(project.video_url);
 
+  const roleSummary = `Developer & Builder (${project.category}) — responsible for end-to-end design, implementation, and verification.`;
+  const resultText = [project.results, project.challenges].filter(Boolean).join("\n\n");
+
   return (
     <div className="site-shell">
       <FloatingNav />
@@ -80,7 +85,7 @@ export default async function ProjectPage({ params }: Props) {
             <div className="project-header-badges">
               <Badge variant="outline">{project.category}</Badge>
               <Badge variant={project.featured ? "accent" : "success"}>
-                {project.featured ? "Featured Case Study" : "Published"}
+                {project.featured ? "Featured" : "Published"}
               </Badge>
             </div>
             <h1>{project.title}</h1>
@@ -94,7 +99,7 @@ export default async function ProjectPage({ params }: Props) {
               {project.github_url ? (
                 <a href={project.github_url} target="_blank" rel="noopener noreferrer" className="ui-btn ui-btn-secondary ui-btn-sm">
                   <Code2 size={15} strokeWidth={1.5} aria-hidden="true" />
-                  <span>Repository</span>
+                  <span>Source</span>
                   <ArrowUpRight size={13} strokeWidth={1.5} aria-hidden="true" />
                 </a>
               ) : null}
@@ -121,72 +126,49 @@ export default async function ProjectPage({ params }: Props) {
                 alt={project.media[0]?.alt_text || `${project.title} cover`}
                 width={1600}
                 height={900}
-                sizes="(max-width: 1120px) 100vw, 1120px"
+                sizes="(max-width: 1140px) 100vw, 1140px"
                 priority
               />
             </div>
-          ) : (
-            <div className="detail-cover detail-cover-empty">
-              <span>{project.title}</span>
-            </div>
-          )}
+          ) : null}
 
           <div className="detail-content">
             <div className="detail-main">
-              <DetailSection title="Overview" value={project.overview} />
+              <DetailSection title="Overview" icon={<Compass size={14} strokeWidth={1.5} />} value={project.overview} />
 
-              <DetailSection
-                title="Problem"
-                icon={<Target size={15} strokeWidth={1.5} />}
-                value={project.problem_statement}
-              >
-                {!project.problem_statement && project.objectives.length ? (
-                  <ul>
-                    {project.objectives.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                ) : null}
-              </DetailSection>
+              <DetailSection title="My role" icon={<UserCheck size={14} strokeWidth={1.5} />} value={roleSummary} />
 
-              {project.problem_statement && project.objectives.length ? (
-                <DetailSection title="Objectives">
-                  <ul>
-                    {project.objectives.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </DetailSection>
-              ) : null}
+              <DetailSection title="Problem" icon={<Target size={14} strokeWidth={1.5} />} value={project.problem_statement} />
 
-              <DetailSection
-                title="Approach"
-                icon={<Compass size={15} strokeWidth={1.5} />}
-                value={project.solution}
-              />
-
-              {project.features.length ? (
-                <DetailSection title="Key features">
-                  <ul className="feature-list">
-                    {project.features.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
+              {project.features.length || project.objectives.length || project.solution ? (
+                <DetailSection title="What I built" icon={<ListChecks size={14} strokeWidth={1.5} />} value={project.solution}>
+                  {project.features.length ? (
+                    <ul className="feature-list">
+                      {project.features.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  ) : null}
+                  {!project.features.length && project.objectives.length ? (
+                    <ul>
+                      {project.objectives.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  ) : null}
                 </DetailSection>
               ) : null}
 
               <DetailSection
                 title="Architecture"
-                icon={<Layers size={15} strokeWidth={1.5} />}
-                value={project.architecture}
+                icon={<Layers size={14} strokeWidth={1.5} />}
+                value={[project.architecture, project.implementation_details].filter(Boolean).join("\n\n") || null}
               />
-              <DetailSection title="Implementation details" value={project.implementation_details} />
-              <DetailSection title="Challenges and learnings" value={project.challenges} />
 
               <DetailSection
-                title="Result"
-                icon={<CheckCircle2 size={15} strokeWidth={1.5} />}
-                value={project.results}
+                title="Result or learning"
+                icon={<CheckCircle2 size={14} strokeWidth={1.5} />}
+                value={resultText || null}
               />
             </div>
 
@@ -194,25 +176,14 @@ export default async function ProjectPage({ params }: Props) {
               <Card className="detail-sidebar-card" glow={false}>
                 <p className="eyebrow">
                   <span className="eyebrow-line" aria-hidden="true" />
-                  <span>Case Study Specs</span>
+                  <span>Tech stack</span>
                 </p>
-                <div className="detail-spec-list">
-                  <div>
-                    <span>Category</span>
-                    <strong>{project.category}</strong>
-                  </div>
-                  <div>
-                    <span>Role</span>
-                    <strong>Design &amp; Engineering</strong>
-                  </div>
-                </div>
-                <p className="eyebrow detail-sidebar-tech-label">Built with</p>
                 <div className="detail-tech">
                   {project.technologies.map((technology) => (
                     <TechChip key={technology} name={technology} />
                   ))}
                 </div>
-                <p className="detail-sidebar-note">Only verified project details are shown here.</p>
+                <p className="detail-sidebar-note">Only verified CV and CMS details are displayed.</p>
               </Card>
             </aside>
           </div>

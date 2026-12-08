@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp, ArrowUpRight, BriefcaseBusiness, Code2, Mail } from "lucide-react";
+import { ArrowUp, BriefcaseBusiness, Code2, Mail } from "lucide-react";
 import Link from "next/link";
 import type { SocialLinkItem } from "@/lib/content";
 
@@ -24,17 +24,8 @@ export function SiteFooter({
         <Link className="footer-monogram" href="/">
           M<span>.</span>
         </Link>
-        <p>Thoughtfully built by {name}.</p>
+        <p>{name}</p>
       </div>
-
-      <nav className="footer-nav" aria-label="Footer navigation">
-        <Link href="/projects">Projects</Link>
-        <Link href="/experience">Experience</Link>
-        <Link href="/skills">Skills</Link>
-        <Link href="/about">About</Link>
-        <Link href="/resume">Resume</Link>
-        <Link href="/contact">Contact</Link>
-      </nav>
 
       <div className="footer-social">
         {email ? (
@@ -55,7 +46,6 @@ export function SiteFooter({
             ) : (
               <BriefcaseBusiness size={15} strokeWidth={1.5} aria-hidden="true" />
             )}
-            <ArrowUpRight size={11} strokeWidth={1.5} aria-hidden="true" />
           </a>
         ))}
       </div>
@@ -65,9 +55,7 @@ export function SiteFooter({
           <span>Back to top</span>
           <ArrowUp size={14} strokeWidth={1.5} aria-hidden="true" />
         </button>
-        <span>© {new Date().getFullYear()}</span>
       </div>
     </footer>
   );
 }
-

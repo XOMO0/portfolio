@@ -1,18 +1,13 @@
 import {
+  ArrowRight,
   ArrowUpRight,
   Award,
-  BrainCircuit,
   BriefcaseBusiness,
   Code2,
-  Cpu,
-  FileText,
   FolderKanban,
   GraduationCap,
-  Layers,
   Mail,
   MapPin,
-  Sparkles,
-  User,
   Wrench,
 } from "lucide-react";
 import Link from "next/link";
@@ -20,30 +15,30 @@ import { ContactForm } from "@/components/contact-form";
 import { ExperienceTimeline } from "@/components/experience-timeline";
 import { FloatingNav } from "@/components/floating-nav";
 import { HeroSection } from "@/components/hero-section";
-import { MarkdownContent } from "@/components/markdown-content";
-import { AnimatedCounter, TechMarquee } from "@/components/motion/animated-text";
-import { ParallaxLayer } from "@/components/motion/parallax-layer";
-import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { ProjectExplorer } from "@/components/project-explorer";
 import { Reveal } from "@/components/reveal";
 import { SiteFooter } from "@/components/site-footer";
+import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { IconBadge } from "@/components/ui/icon-badge";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { getSiteContent } from "@/lib/content";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
-import { getTechIcon, TechChip } from "@/lib/tech-icons";
+import { TechChip } from "@/lib/tech-icons";
 
 export const revalidate = 3600;
 
 export default async function Home() {
   const content = await getSiteContent();
-  const groups = [...new Set(content.skills.map((skill) => skill.category))];
-  const marqueeTech = [...new Set([
-    ...content.skills.map((s) => s.name),
-    ...content.projects.flatMap((p) => p.technologies),
-  ])].slice(0, 16);
+  const groups = [...new Set(content.skills.map((skill) => skill.category))].slice(0, 5);
+  const topTech = [...new Set(content.skills.map((s) => s.name))].slice(0, 4);
+  const primaryEdu = content.education[0];
+  const degreeLabel = primaryEdu
+    ? [primaryEdu.specialization || primaryEdu.degree, primaryEdu.passing_year].filter(Boolean).join(" · ")
+    : null;
+
+  const selectedProjects = [...content.projects].sort((a, b) => Number(b.featured) - Number(a.featured));
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://monishtembhurne.dev";
   const personJsonLd = {
@@ -60,24 +55,6 @@ export default async function Home() {
     sameAs: content.socialLinks.map((link) => link.url),
   };
 
-  const strengths = [
-    {
-      title: "Applied ML & Vision",
-      description: "CPU-optimized computer vision pipelines and reproducible regression workflows tracked with MLflow.",
-      icon: BrainCircuit,
-    },
-    {
-      title: "Product Engineering",
-      description: "Offline-first desktop & full-stack web apps engineered with clean schemas, automated tests, and CI/CD.",
-      icon: Layers,
-    },
-    {
-      title: "Data Storytelling",
-      description: "Turning raw operational datasets into clear DAX models, Power BI dashboards, and measurable decisions.",
-      icon: Cpu,
-    },
-  ];
-
   return (
     <div className="site-shell">
       <script
@@ -87,6 +64,7 @@ export default async function Home() {
       <FloatingNav />
 
       <main id="main-content">
+        {/* 1. Hero (Recruiter First Screen) */}
         <HeroSection
           name={content.profile.name}
           location={content.profile.location}
@@ -94,189 +72,141 @@ export default async function Home() {
           summary={content.profile.summary}
           resumeUrl={content.profile.resume_url}
           socialLinks={content.socialLinks}
+          email={content.profile.email}
+          degreeLabel={degreeLabel}
+          internshipCount={content.experience.length}
+          topTech={topTech}
         />
 
-        <TechMarquee items={marqueeTech} />
-
-        <section className="content-section projects-section" id="projects">
+        {/* 2. Selected Work (3-4 Featured Projects) */}
+        <section className="content-section projects-section" id="work">
           <div className="container">
             <SectionHeading
-              eyebrow="Selected work"
-              title="Things I've"
-              accent="built."
-              description="Selected software products, engineering projects and experiments."
+              eyebrow="Selected Work"
+              title="Projects built for"
+              accent="real use."
+              description="Each case study covers the problem, stack, architecture, and outcome."
               icon={<FolderKanban size={13} strokeWidth={1.5} />}
             />
-            <ProjectExplorer projects={content.projects} />
+            <ProjectExplorer projects={selectedProjects} showFilters={false} limit={4} />
             <div className="section-footer-link">
-              <Link href="/projects" className="ui-link-underline">
-                <span>Explore the project archive</span>
-                <ArrowUpRight size={15} strokeWidth={1.5} aria-hidden="true" />
-              </Link>
+              <ButtonLink href="/projects" variant="secondary" size="sm" className="btn-arrow-slide">
+                <span>View all projects</span>
+                <ArrowRight size={14} strokeWidth={1.5} aria-hidden="true" />
+              </ButtonLink>
             </div>
           </div>
         </section>
 
+        {/* 3. Experience & Internships */}
         <section className="content-section experience-section" id="experience">
           <div className="container">
             <SectionHeading
-              eyebrow="Experience"
-              title="Learning by"
-              accent="building."
-              description="Internships where I applied data science and computer vision to practical problems."
+              eyebrow="Experience & Internships"
+              title="Applied AI &"
+              accent="data engineering."
+              description="Internships shipping computer vision pipelines, regression workflows, and analytics."
               icon={<BriefcaseBusiness size={13} strokeWidth={1.5} />}
             />
             <ExperienceTimeline items={content.experience} />
           </div>
         </section>
 
-        <section className="content-section skills-section" id="skills">
-          <div className="container">
-            <SectionHeading
-              eyebrow="Technical toolkit"
-              title="Tools I work"
-              accent="with."
-              description="A practical mix of machine learning, analytics, software and engineering tools."
-              icon={<Wrench size={13} strokeWidth={1.5} />}
-            />
-            <Stagger className="skills-bento">
-              {groups.map((group) => {
-                const groupSkills = content.skills.filter((skill) => skill.category === group);
-                const GroupIcon = getTechIcon(groupSkills[0]?.name || group);
-                return (
-                  <StaggerItem key={group}>
-                    <Card className="skill-group-card">
-                      <div className="skill-group-head">
-                        <IconBadge icon={GroupIcon} size={18} tone="accent" />
-                        <div>
-                          <h3>{group}</h3>
-                          <span>{groupSkills.length} tools</span>
-                        </div>
-                      </div>
-                      <div className="skill-pills">
-                        {groupSkills.map((skill) => (
-                          <TechChip key={skill.id} name={skill.name} />
-                        ))}
-                      </div>
-                    </Card>
-                  </StaggerItem>
-                );
-              })}
-            </Stagger>
-          </div>
-        </section>
-
-        <section className="content-section about-section" id="about">
-          <div className="container about-grid">
-            <div>
+        {/* 4. Education & Skills (Side by side on desktop) */}
+        <section className="content-section edu-skills-section" id="education">
+          <div className="container edu-skills-grid">
+            <div className="edu-column">
               <SectionHeading
-                eyebrow="A little about me"
-                title="Curiosity is where the work"
-                accent="starts."
-                icon={<User size={13} strokeWidth={1.5} />}
+                eyebrow="Education"
+                title="Academic"
+                accent="foundation."
+                icon={<GraduationCap size={13} strokeWidth={1.5} />}
               />
-              <ParallaxLayer offset={18} className="stats-grid">
-                <AnimatedCounter
-                  value={Math.max(content.projects.length, 4)}
-                  suffix="+"
-                  label="Core projects"
-                />
-                <AnimatedCounter
-                  value={content.experience.length}
-                  label="Internships"
-                />
-                <AnimatedCounter
-                  value={content.skills.length}
-                  suffix="+"
-                  label="Technologies"
-                />
-                <AnimatedCounter
-                  value={content.education[0]?.passing_year ?? 2025}
-                  label="B.Tech Data Science"
-                />
-              </ParallaxLayer>
+              <div className="edu-stack">
+                {content.education.map((item) => (
+                  <Reveal key={item.id}>
+                    <Card className="education-card">
+                      <div className="education-card-head">
+                        <IconBadge icon={GraduationCap} size={17} tone="accent" />
+                        <div>
+                          <h3>
+                            {item.degree}
+                            {item.specialization ? ` · ${item.specialization}` : ""}
+                          </h3>
+                          <p>{item.institution}</p>
+                        </div>
+                        {item.passing_year ? <Badge variant="outline">{item.passing_year}</Badge> : null}
+                      </div>
+                      {item.grade ? <p className="edu-highlight">Grade: {item.grade}</p> : null}
+                      {item.description ? <p className="edu-desc">{item.description}</p> : null}
+                      {item.certificate_url ? (
+                        <Link className="text-link ui-link-underline" href={item.certificate_url} target="_blank">
+                          <span>View certificate</span>
+                          <ArrowUpRight size={13} strokeWidth={1.5} aria-hidden="true" />
+                        </Link>
+                      ) : null}
+                    </Card>
+                  </Reveal>
+                ))}
+
+                {content.certifications.length ? (
+                  <div className="cert-badge-grid">
+                    {content.certifications.map((cert) => (
+                      <Card key={cert.id} className="cert-compact-card">
+                        <IconBadge icon={Award} size={15} tone="blue" />
+                        <div>
+                          <strong>{cert.name}</strong>
+                          <span>
+                            {[cert.issuer, cert.issue_date?.slice(0, 4)].filter(Boolean).join(" · ")}
+                          </span>
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
             </div>
 
-            <Reveal className="about-copy" delay={0.08}>
-              <MarkdownContent content={content.profile.about} />
-              <p>
-                I enjoy working at the point where data, intelligent systems and useful software meet — and learning
-                through the process of making things work.
-              </p>
-
-              <div className="strengths-grid">
-                {strengths.map((item) => (
-                  <Card key={item.title} className="strength-card">
-                    <IconBadge icon={item.icon} size={17} tone="blue" />
-                    <div>
-                      <h3>{item.title}</h3>
-                      <p>{item.description}</p>
-                    </div>
-                  </Card>
-                ))}
+            <div className="skills-column" id="skills">
+              <SectionHeading
+                eyebrow="Skills"
+                title="Core"
+                accent="toolkit."
+                icon={<Wrench size={13} strokeWidth={1.5} />}
+              />
+              <div className="skills-compact-list">
+                {groups.map((group) => {
+                  const groupSkills = content.skills.filter((skill) => skill.category === group);
+                  return (
+                    <Reveal key={group}>
+                      <Card className="skill-compact-card">
+                        <h3>{group}</h3>
+                        <div className="skill-pills">
+                          {groupSkills.map((skill) => (
+                            <TechChip key={skill.id} name={skill.name} />
+                          ))}
+                        </div>
+                      </Card>
+                    </Reveal>
+                  );
+                })}
               </div>
-
-              {content.education[0] ? (
-                <div className="education-card">
-                  <span className="education-kicker">
-                    <GraduationCap size={13} strokeWidth={1.5} aria-hidden="true" /> EDUCATION
-                  </span>
-                  <h3>
-                    {content.education[0].degree}
-                    {content.education[0].specialization ? ` · ${content.education[0].specialization}` : ""}
-                  </h3>
-                  <p>{content.education[0].institution}</p>
-                  <span className="education-year">{content.education[0].passing_year}</span>
-                </div>
-              ) : null}
-
-              {content.certifications.length ? (
-                <div className="home-cert-note">
-                  <Award size={15} strokeWidth={1.5} aria-hidden="true" />
-                  <span>{content.certifications.length} verified certifications</span>
-                  <Link href="/about" className="ui-link-underline">
-                    View credentials
-                    <ArrowUpRight size={13} strokeWidth={1.5} aria-hidden="true" />
-                  </Link>
-                </div>
-              ) : null}
-            </Reveal>
+            </div>
           </div>
         </section>
 
-        <section className="resume-teaser-section content-section">
-          <div className="container">
-            <Card className="resume-teaser">
-              <Reveal>
-                <p className="eyebrow">
-                  <span className="eyebrow-line" aria-hidden="true" />
-                  <FileText size={13} strokeWidth={1.5} aria-hidden="true" />
-                  <span>Professional profile</span>
-                </p>
-                <h2>
-                  Experience and skills, <span>in one place.</span>
-                </h2>
-                <p>{content.resume.summary}</p>
-              </Reveal>
-              <ButtonLink href="/resume" variant="primary" size="md" className="btn-arrow-slide">
-                <span>View interactive resume</span>
-                <ArrowUpRight size={15} strokeWidth={1.5} aria-hidden="true" />
-              </ButtonLink>
-            </Card>
-          </div>
-        </section>
-
+        {/* 5. Contact */}
         <section className="contact-section" id="contact">
           <div className="container contact-grid">
             <Reveal>
               <SectionHeading
                 eyebrow="Contact"
-                title="Let's build something"
-                accent="meaningful."
-                icon={<Sparkles size={13} strokeWidth={1.5} />}
+                title="Let's"
+                accent="connect."
+                icon={<Mail size={13} strokeWidth={1.5} />}
               />
               <p className="contact-intro">
-                Have an interesting problem, internship, or engineering role in mind? I&apos;d be glad to hear about it.
+                Open to Data Science, AI Engineering, and Software Developer roles or project discussions.
               </p>
 
               <div className="contact-cards">
@@ -306,7 +236,7 @@ export default async function Home() {
                     />
                     <div>
                       <span>{item.label}</span>
-                      <strong>Connect on {item.label}</strong>
+                      <strong>{item.label} profile</strong>
                     </div>
                     <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
                   </a>
@@ -324,7 +254,7 @@ export default async function Home() {
               </div>
             </Reveal>
 
-            <Reveal delay={0.1}>
+            <Reveal delay={0.08}>
               <Card className="contact-form-card">
                 <ContactForm configured={isSupabaseConfigured()} email={content.profile.email} />
               </Card>
