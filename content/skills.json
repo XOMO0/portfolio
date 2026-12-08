@@ -1,0 +1,23 @@
+[
+  {
+    "category": "Languages & Data",
+    "items": ["Python", "SQL", "Dart", "SQLite", "PostgreSQL"]
+  },
+  {
+    "category": "Machine Learning & AI",
+    "items": ["Scikit-learn", "MLflow", "Linear Regression", "Random Forest", "Gradient Boosting"]
+  },
+  {
+    "category": "Computer Vision",
+    "items": ["OpenCV", "RetinaFace", "ArcFace", "Face Recognition", "pgvector"]
+  },
+  {
+    "category": "Analytics & BI",
+    "items": ["Power BI", "DAX", "Data Modeling", "Exploratory Data Analysis", "Data Visualization"]
+  },
+  {
+    "category": "Software & Engineering",
+    "items": ["Flutter", "Riverpod", "FastAPI", "Git", "GitHub Actions", "CI/CD"]
+  }
+]
+

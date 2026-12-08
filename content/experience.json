@@ -1,0 +1,36 @@
+[
+  {
+    "id": "fpt-internship",
+    "role": "AI Developer Intern",
+    "company": "FPT University",
+    "type": "Internship",
+    "start": "2025-12-01",
+    "end": "2026-01-31",
+    "location": "Vietnam",
+    "description": "Engineered real-time face recognition and lightweight computer vision pipelines for CPU environments.",
+    "bullets": [
+      "Built a real-time face recognition system using Python and OpenCV optimized for CPU deployment without dedicated GPUs.",
+      "Developed lightweight computer vision pipelines covering face detection, embedding generation, and identity matching."
+    ],
+    "tech": ["Python", "OpenCV", "Computer Vision"],
+    "logo": null
+  },
+  {
+    "id": "labmentix-internship",
+    "role": "Data Science with AI Intern",
+    "company": "Labmentix Private Limited",
+    "type": "Internship",
+    "start": "2025-08-01",
+    "end": "2026-01-31",
+    "location": "Pune, India",
+    "description": "Delivered business intelligence dashboards, regression comparisons, and reproducible ML tracking.",
+    "bullets": [
+      "Built interactive Power BI dashboards with custom DAX measures from raw, unstructured operational data.",
+      "Trained and benchmarked Linear Regression, Random Forest, and Gradient Boosting models on RMSE, MAE, and R².",
+      "Tracked machine learning experiments, parameters, and evaluation metrics with MLflow for reproducibility."
+    ],
+    "tech": ["Power BI", "DAX", "Scikit-learn", "MLflow"],
+    "logo": null
+  }
+]
+

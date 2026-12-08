@@ -1,0 +1,24 @@
+{
+  "name": "Monish Tembhurne",
+  "headline": "Data Scientist | AI Developer | Computer Vision Engineer",
+  "shortBio": "I build CPU-optimized computer vision systems, MLflow-tracked regression pipelines, Power BI dashboards, and offline-first software products.",
+  "about": "Data Science graduate (B.Tech, 2025) with hands-on internship experience in computer vision, machine learning, and business intelligence.",
+  "location": "Pune, India",
+  "email": "official.monishtembhurne@gmail.com",
+  "phone": null,
+  "availability": null,
+  "photo": null,
+  "socialLinks": [
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/monish-tembhurne/"
+    }
+  ],
+  "resumePdf": null,
+  "resumeSummary": "Data Scientist and AI Developer with internship experience in computer vision, machine learning, and business intelligence. Builds CPU-optimized vision pipelines, reproducible ML workflows, and offline-first software products.",
+  "resumeSectionOrder": ["experience", "education", "skills", "projects", "certifications"],
+  "resumeVisibleSections": ["experience", "education", "skills", "projects"],
+  "siteTitle": "Monish Tembhurne — Data Scientist & AI Developer",
+  "siteDescription": "Portfolio of Monish Tembhurne: computer vision pipelines, MLflow regression models, Power BI analytics, and offline-first desktop software."
+}
+
