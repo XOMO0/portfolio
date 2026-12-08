@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useInView } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { DURATION, EASE_OUT, maskLineVariants } from "@/lib/motion";
 import { useHydratedReducedMotion } from "@/lib/use-reduced-motion";
@@ -72,22 +72,25 @@ export function RotatingRole({ roles }: { roles: string[] }) {
     return () => window.clearInterval(timer);
   }, [reduceMotion, roles.length]);
 
-  const current = reduceMotion ? roles[0] : roles[index] ?? roles[0];
+  const activeIndex = reduceMotion ? -1 : index;
 
   return (
-    <div className="rotating-role-wrap" aria-live="polite">
-      <AnimatePresence mode="wait">
-        <motion.span
-          key={current}
-          className="rotating-role-text"
-          initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={reduceMotion ? undefined : { opacity: 0, y: -10 }}
-          transition={{ duration: DURATION.fast, ease: EASE_OUT }}
-        >
-          {current}
-        </motion.span>
-      </AnimatePresence>
+    <div className="rotating-role-wrap" aria-label={roles.join(" / ")}>
+      {roles.map((role, roleIdx) => {
+        const isActive = activeIndex === roleIdx;
+        return (
+          <span key={role} className="rotating-role-item">
+            {roleIdx > 0 ? <span className="rotating-role-sep" aria-hidden="true">/</span> : null}
+            <motion.span
+              className={`rotating-role-text ${isActive ? "is-active" : ""}`.trim()}
+              animate={reduceMotion ? undefined : { opacity: isActive ? 1 : 0.72 }}
+              transition={{ duration: DURATION.fast, ease: EASE_OUT }}
+            >
+              {role}
+            </motion.span>
+          </span>
+        );
+      })}
     </div>
   );
 }

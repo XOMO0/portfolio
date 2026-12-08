@@ -621,10 +621,21 @@ button, a {
   margin-top: 14px;
 }
 .rotating-role-wrap {
-  height: 34px;
+  min-height: 34px;
   display: flex;
   align-items: center;
-  overflow: hidden;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.rotating-role-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.rotating-role-sep {
+  color: var(--muted);
+  font-size: clamp(16px, 2vw, 20px);
+  font-weight: 400;
 }
 .rotating-role-text {
   font-family: var(--font-display), sans-serif;
@@ -632,6 +643,10 @@ button, a {
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--accent-soft);
+  transition: color 0.25s ease;
+}
+.rotating-role-text.is-active {
+  color: var(--text);
 }
 .hero-intro {
   color: var(--text-2);

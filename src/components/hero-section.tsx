@@ -51,7 +51,7 @@ export function HeroSection({
   const roles =
     parsedRoles.length > 1
       ? parsedRoles
-      : [...parsedRoles, "AI Developer", "Computer Vision Engineer"].slice(0, 3);
+      : [...parsedRoles, "AI Developer", "Data Scientist", "Software Developer"].slice(0, 3);
 
   const quickFacts = [
     location ? { icon: MapPin, text: location } : null,

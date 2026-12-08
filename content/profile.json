@@ -1,6 +1,6 @@
 {
   "name": "Monish Tembhurne",
-  "headline": "Data Scientist | AI Developer | Computer Vision Engineer",
+  "headline": "AI Developer | Data Scientist | Software Developer",
   "shortBio": "I’m a developer driven by curiosity and a passion for building intelligent software. I work across AI, machine learning, computer vision, and product engineering, turning complex ideas into practical, real-world applications. I enjoy experimenting with emerging technologies and creating products that solve meaningful problems.",
   "about": "Building intelligent systems. Engineering meaningful products. Exploring what’s next in technology. Data Science graduate (B.Tech, 2025) with internship experience in computer vision, machine learning, and business intelligence.",
   "location": "Pune, India",
@@ -18,7 +18,7 @@
   "resumeSummary": "Data Scientist and AI Developer with internship experience in computer vision, machine learning, and business intelligence. Builds CPU-optimized vision pipelines, reproducible ML workflows, and offline-first software products.",
   "resumeSectionOrder": ["experience", "education", "skills", "projects", "certifications"],
   "resumeVisibleSections": ["experience", "education", "skills", "projects"],
-  "siteTitle": "Monish Tembhurne — Data Scientist & AI Developer",
+  "siteTitle": "Monish Tembhurne — AI Developer / Data Scientist / Software Developer",
   "siteDescription": "Portfolio of Monish Tembhurne: computer vision pipelines, MLflow regression models, Power BI analytics, and offline-first desktop software."
 }
 
