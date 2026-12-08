@@ -1,6 +1,6 @@
 "use client";
 
-import { Award, BriefcaseBusiness, GraduationCap, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Award, BriefcaseBusiness, GraduationCap } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { ExperienceTimeline } from "@/components/experience-timeline";
@@ -62,12 +62,12 @@ export function ExperienceEducationTabs({
                   </h3>
                   <p>{item.institution}</p>
                 </div>
-                {item.passing_year ? <Badge variant="outline">{item.passing_year}</Badge> : null}
+                {item.endYear ? <Badge variant="outline">{item.endYear}</Badge> : null}
               </div>
               {item.grade ? <p className="edu-highlight">Grade: {item.grade}</p> : null}
-              {item.description ? <p className="edu-desc">{item.description}</p> : null}
-              {item.certificate_url ? (
-                <Link className="text-link ui-link-underline" href={item.certificate_url} target="_blank">
+              {item.highlights ? <p className="edu-desc">{item.highlights}</p> : null}
+              {item.certificate ? (
+                <Link className="text-link ui-link-underline" href={item.certificate} target="_blank">
                   <span>Open certificate</span>
                   <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
                 </Link>
@@ -81,9 +81,9 @@ export function ExperienceEducationTabs({
                 <Card key={cert.id} className="cert-compact-card">
                   <IconBadge icon={Award} size={16} tone="blue" />
                   <div>
-                    <strong>{cert.name}</strong>
+                    <strong>{cert.title}</strong>
                     <span>
-                      {[cert.issuer, cert.issue_date?.slice(0, 4)].filter(Boolean).join(" · ")}
+                      {[cert.issuer, cert.year].filter(Boolean).join(" · ")}
                     </span>
                   </div>
                 </Card>

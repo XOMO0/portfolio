@@ -531,6 +531,38 @@ button, a {
   top: 26%;
   background: rgba(86, 194, 255, 0.14);
 }
+.hero-layout {
+  width: min(var(--page-width), 100%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 40px;
+}
+.hero-layout-split {
+  grid-template-columns: minmax(0, 1.35fr) minmax(240px, 340px);
+}
+.hero-photo-frame {
+  position: relative;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg), var(--glow-purple);
+}
+.hero-photo-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+}
+@media (max-width: 900px) {
+  .hero-layout-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero-photo-frame {
+    max-width: 300px;
+  }
+}
 .hero-content {
   width: min(880px, 100%);
   position: relative;

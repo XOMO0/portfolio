@@ -2,8 +2,8 @@
 
 import { createHash } from "node:crypto";
 import { headers } from "next/headers";
-import { createServerSupabase } from "@/lib/supabase/server";
-import { contactSchema } from "@/lib/contact-validation";
+import { contactSchema, isContactEmailConfigured } from "@/lib/contact-validation";
+import { checkInMemoryRateLimit, isValidSubmissionTiming } from "@/lib/rate-limit";
 
 export type ContactState = { status: "idle" | "success" | "error"; message: string };
 
@@ -15,8 +15,7 @@ async function getClientRateLimitHash(): Promise<string> {
   const ua = headerList.get("user-agent") ?? "";
   const lang = headerList.get("accept-language") ?? "";
   const rawIdentity = forwarded || realIp || cfIp || `fp:${ua}|${lang}`;
-  const salt = process.env.CONTACT_RATE_LIMIT_SALT || process.env.SUPABASE_SERVICE_ROLE_KEY || "portfolio-contact-v1";
-  return createHash("sha256").update(`${salt}:${rawIdentity}`).digest("hex");
+  return createHash("sha256").update(`portfolio-contact-rl:${rawIdentity}`).digest("hex");
 }
 
 export async function sendContactMessage(_previous: ContactState, formData: FormData): Promise<ContactState> {
@@ -27,6 +26,7 @@ export async function sendContactMessage(_previous: ContactState, formData: Form
     category: formData.get("category"),
     message: formData.get("message"),
     website: formData.get("website"),
+    startedAt: formData.get("startedAt"),
   };
 
   if (
@@ -35,12 +35,17 @@ export async function sendContactMessage(_previous: ContactState, formData: Form
     typeof raw.subject !== "string" ||
     typeof raw.category !== "string" ||
     typeof raw.message !== "string" ||
-    (raw.website !== null && typeof raw.website !== "string")
+    (raw.website !== null && typeof raw.website !== "string") ||
+    (raw.startedAt !== null && typeof raw.startedAt !== "string")
   ) {
     return { status: "error", message: "Check each field and try again." };
   }
 
-  // Hard server-side cap before parsing
+  // Honeypot trap: silently succeed to avoid tipping off automated bots.
+  if (raw.website && raw.website.trim().length > 0) {
+    return { status: "success", message: "Thanks — your message is on its way." };
+  }
+
   if (raw.name.length > 200 || raw.email.length > 320 || raw.subject.length > 300 || raw.message.length > 10000) {
     return { status: "error", message: "One or more fields exceed the maximum allowed length." };
   }
@@ -48,28 +53,60 @@ export async function sendContactMessage(_previous: ContactState, formData: Form
   const parsed = contactSchema.safeParse({
     ...raw,
     website: raw.website ?? "",
+    startedAt: raw.startedAt ?? "",
   });
-  if (!parsed.success) return { status: "error", message: "Check each field and try again." };
+  if (!parsed.success) {
+    return { status: "error", message: "Check each field and try again." };
+  }
 
-  const supabase = await createServerSupabase();
-  if (!supabase) return { status: "error", message: "The contact form is not connected yet. Please use the email link instead." };
+  if (!isValidSubmissionTiming(parsed.data.startedAt)) {
+    return { status: "error", message: "Please wait a moment and submit the form again." };
+  }
 
-  const ipHash = await getClientRateLimitHash();
-  const { error } = await supabase.rpc("submit_contact_message", {
-    p_name: parsed.data.name,
-    p_email: parsed.data.email,
-    p_subject: parsed.data.subject,
-    p_message: parsed.data.message,
-    p_category: parsed.data.category,
-    p_website: parsed.data.website ?? "",
-    p_ip_hash: ipHash,
-  });
-
-  if (error) {
+  if (!isContactEmailConfigured()) {
     return {
       status: "error",
-      message: error.message.includes("wait") ? error.message : "Your message could not be sent right now. Please try again shortly.",
+      message: "Direct email delivery is not configured yet. Please use the email link below.",
     };
   }
-  return { status: "success", message: "Thanks — your message is on its way. I typically reply within 1–2 business days." };
+
+  const ipHash = await getClientRateLimitHash();
+  const limit = checkInMemoryRateLimit(ipHash);
+  if (!limit.allowed) {
+    return { status: "error", message: limit.message };
+  }
+
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: process.env.CONTACT_FROM_EMAIL,
+        to: [process.env.CONTACT_TO_EMAIL],
+        reply_to: parsed.data.email,
+        subject: `[Portfolio · ${parsed.data.category}] ${parsed.data.subject}`,
+        text: [
+          `From: ${parsed.data.name} <${parsed.data.email}>`,
+          `Category: ${parsed.data.category}`,
+          `Subject: ${parsed.data.subject}`,
+          "",
+          parsed.data.message,
+        ].join("\n"),
+      }),
+    });
+
+    if (!response.ok) {
+      return { status: "error", message: "Your message could not be delivered right now. Please email directly instead." };
+    }
+  } catch {
+    return { status: "error", message: "Network error while sending. Please email directly instead." };
+  }
+
+  return {
+    status: "success",
+    message: "Thanks — your message has been sent. I typically reply within 1–2 business days.",
+  };
 }

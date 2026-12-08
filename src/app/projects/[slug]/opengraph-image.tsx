@@ -1,9 +1,13 @@
 import { ImageResponse } from "next/og";
-import { getSiteContent } from "@/lib/content";
+import { getProfile, getProject, getProjects } from "@/lib/content";
 
 export const alt = "Project Case Study";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+
+export async function generateStaticParams() {
+  return getProjects().map((project) => ({ slug: project.slug }));
+}
 
 export default async function ProjectOpenGraphImage({
   params,
@@ -11,8 +15,8 @@ export default async function ProjectOpenGraphImage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { profile, projects } = await getSiteContent();
-  const project = projects.find((item) => item.slug === slug);
+  const profile = getProfile();
+  const project = getProject(slug);
 
   return new ImageResponse(
     (
@@ -39,7 +43,7 @@ export default async function ProjectOpenGraphImage({
             {project?.title ?? "Portfolio Project"}
           </div>
           <div style={{ fontSize: "24px", color: "#c3c5d4", maxWidth: "920px", lineHeight: 1.45 }}>
-            {project?.short_description ?? profile.headline}
+            {project?.outcome ?? profile.headline}
           </div>
         </div>
 
@@ -65,4 +69,3 @@ export default async function ProjectOpenGraphImage({
     { ...size },
   );
 }
-

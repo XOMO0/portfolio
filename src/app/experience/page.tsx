@@ -3,17 +3,21 @@ import { BriefcaseBusiness } from "lucide-react";
 import { ExperienceEducationTabs } from "@/components/experience-education-tabs";
 import { FloatingNav } from "@/components/floating-nav";
 import { SiteFooter } from "@/components/site-footer";
-import { getSiteContent } from "@/lib/content";
+import { getCertifications, getEducation, getExperience, getProfile } from "@/lib/content";
 
-export const revalidate = 3600;
+export const dynamic = "force-static";
 
 export const metadata: Metadata = {
   title: "Experience & Education",
   description: "Internship experience in computer vision, machine learning, and business intelligence alongside academic credentials.",
 };
 
-export default async function ExperiencePage() {
-  const { experience, education, certifications, profile, socialLinks } = await getSiteContent();
+export default function ExperiencePage() {
+  const profile = getProfile();
+  const experience = getExperience();
+  const education = getEducation();
+  const certifications = getCertifications();
+
   return (
     <div className="site-shell">
       <FloatingNav />
@@ -39,7 +43,7 @@ export default async function ExperiencePage() {
           </div>
         </section>
       </main>
-      <SiteFooter name={profile.name} email={profile.email} socialLinks={socialLinks} />
+      <SiteFooter name={profile.name} email={profile.email} socialLinks={profile.socialLinks} />
     </div>
   );
 }

@@ -19,15 +19,6 @@ function formatRange(start: string | null, end: string | null) {
   return `${from} — ${to}`;
 }
 
-function splitCompanyAndLocation(company: string): { name: string; location: string | null } {
-  const idx = company.indexOf(",");
-  if (idx === -1) return { name: company, location: null };
-  return {
-    name: company.slice(0, idx).trim(),
-    location: company.slice(idx + 1).trim(),
-  };
-}
-
 export function ExperienceTimeline({ items }: { items: ExperienceItem[] }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduceMotion = useHydratedReducedMotion();
@@ -37,11 +28,7 @@ export function ExperienceTimeline({ items }: { items: ExperienceItem[] }) {
   });
   const scaleY = useSpring(scrollYProgress, { stiffness: 180, damping: 28 });
 
-  const sorted = [...items].sort((a, b) => {
-    const aDate = a.start_date ?? "";
-    const bDate = b.start_date ?? "";
-    return bDate.localeCompare(aDate);
-  });
+  const sorted = [...items].sort((a, b) => b.start.localeCompare(a.start));
 
   return (
     <div ref={ref} className="timeline">
@@ -51,44 +38,47 @@ export function ExperienceTimeline({ items }: { items: ExperienceItem[] }) {
         aria-hidden="true"
       />
       {sorted.map((item, index) => {
-        const { name: companyName, location } = splitCompanyAndLocation(item.company);
-        const isInternship = item.employment_type?.toLowerCase().includes("intern");
+        const isInternship = item.type.toLowerCase().includes("intern");
         return (
           <Reveal className="timeline-item" delay={index * 0.06} key={item.id}>
             <span className="timeline-marker" aria-hidden="true" />
             <div className="timeline-date">
               <Calendar size={12} strokeWidth={1.5} aria-hidden="true" />
-              <span>{formatRange(item.start_date, item.end_date)}</span>
+              <span>{formatRange(item.start, item.end)}</span>
             </div>
             <div className="timeline-body">
               <div className="timeline-title-row">
-                <h3>{item.position}</h3>
-                {item.employment_type ? (
-                  <Badge variant={isInternship ? "accent" : "default"}>{item.employment_type}</Badge>
-                ) : null}
+                <h3>{item.role}</h3>
+                <Badge variant={isInternship ? "accent" : "default"}>{item.type}</Badge>
               </div>
 
               <div className="timeline-company-row">
                 <p className="timeline-company">
-                  {item.logo_url ? (
-                    <Image src={item.logo_url} width={26} height={26} sizes="26px" alt={`${companyName} logo`} />
+                  {item.logo ? (
+                    <Image
+                      src={item.logo.src}
+                      width={item.logo.width}
+                      height={item.logo.height}
+                      sizes="28px"
+                      alt={item.logo.alt}
+                    />
                   ) : (
                     <IconBadge icon={BriefcaseBusiness} size={15} tone="accent" />
                   )}
-                  <span>{companyName}</span>
+                  <span>{item.company}</span>
                 </p>
-                {location ? (
+                {item.location ? (
                   <span className="timeline-location">
                     <MapPin size={12} strokeWidth={1.5} aria-hidden="true" />
-                    <span>{location}</span>
+                    <span>{item.location}</span>
                   </span>
                 ) : null}
               </div>
 
-              {item.responsibilities.length ? (
+              {item.bullets.length ? (
                 <ul>
-                  {item.responsibilities.slice(0, 4).map((responsibility) => (
-                    <li key={responsibility}>{responsibility}</li>
+                  {item.bullets.slice(0, 4).map((bullet) => (
+                    <li key={bullet}>{bullet}</li>
                   ))}
                 </ul>
               ) : item.description ? (
@@ -96,7 +86,7 @@ export function ExperienceTimeline({ items }: { items: ExperienceItem[] }) {
               ) : null}
 
               <div className="tag-row">
-                {item.technologies.map((technology) => (
+                {item.tech.map((technology) => (
                   <TechChip key={technology} name={technology} />
                 ))}
               </div>

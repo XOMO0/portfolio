@@ -3,17 +3,18 @@ import { FolderKanban } from "lucide-react";
 import { FloatingNav } from "@/components/floating-nav";
 import { ProjectExplorer } from "@/components/project-explorer";
 import { SiteFooter } from "@/components/site-footer";
-import { getSiteContent } from "@/lib/content";
+import { getProfile, getProjects } from "@/lib/content";
 
-export const revalidate = 3600;
+export const dynamic = "force-static";
 
 export const metadata: Metadata = {
   title: "Projects",
-  description: "Software products, engineering projects and experiments by Monish Tembhurne.",
+  description: "Software products, computer vision pipelines, machine learning benchmarks, and BI analytics by Monish Tembhurne.",
 };
 
-export default async function ProjectsPage() {
-  const { projects, profile, socialLinks } = await getSiteContent();
+export default function ProjectsPage() {
+  const projects = getProjects();
+  const profile = getProfile();
   return (
     <div className="site-shell">
       <FloatingNav />
@@ -28,15 +29,14 @@ export default async function ProjectsPage() {
             Things I&apos;ve <span>built.</span>
           </h1>
           <p>
-            Selected software products, engineering projects and experiments. Search by outcome, category or
-            technology.
+            Software products, computer vision systems, and data workflows. Filter by category or technology.
           </p>
         </section>
         <section className="content-section container">
           <ProjectExplorer projects={projects} />
         </section>
       </main>
-      <SiteFooter name={profile.name} email={profile.email} socialLinks={socialLinks} />
+      <SiteFooter name={profile.name} email={profile.email} socialLinks={profile.socialLinks} />
     </div>
   );
 }

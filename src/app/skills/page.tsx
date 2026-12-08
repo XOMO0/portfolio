@@ -5,19 +5,20 @@ import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { SiteFooter } from "@/components/site-footer";
 import { Card } from "@/components/ui/card";
 import { IconBadge } from "@/components/ui/icon-badge";
-import { getSiteContent } from "@/lib/content";
+import { getProfile, getSkillCategories } from "@/lib/content";
 import { getTechIcon, TechChip } from "@/lib/tech-icons";
 
-export const revalidate = 3600;
+export const dynamic = "force-static";
 
 export const metadata: Metadata = {
   title: "Skills",
   description: "Technical skills across data science, machine learning, computer vision and software engineering.",
 };
 
-export default async function SkillsPage() {
-  const { skills, profile, socialLinks } = await getSiteContent();
-  const groups = [...new Set(skills.map((skill) => skill.category))];
+export default function SkillsPage() {
+  const profile = getProfile();
+  const categories = getSkillCategories();
+
   return (
     <div className="site-shell">
       <FloatingNav />
@@ -31,27 +32,26 @@ export default async function SkillsPage() {
           <h1>
             Tools I work <span>with.</span>
           </h1>
-          <p>Technical tools and practices from my work across analytics, AI and software development.</p>
+          <p>Technical tools and practices across analytics, AI, computer vision, and software development.</p>
         </section>
         <section className="content-section">
           <div className="container">
             <Stagger className="skills-bento">
-              {groups.map((group) => {
-                const groupSkills = skills.filter((skill) => skill.category === group);
-                const GroupIcon = getTechIcon(groupSkills[0]?.name || group);
+              {categories.map((group) => {
+                const GroupIcon = getTechIcon(group.items[0] || group.category);
                 return (
-                  <StaggerItem key={group}>
+                  <StaggerItem key={group.category}>
                     <Card className="skill-group-card">
                       <div className="skill-group-head">
                         <IconBadge icon={GroupIcon} size={18} tone="accent" />
                         <div>
-                          <h2>{group}</h2>
-                          <span>{groupSkills.length} tools</span>
+                          <h2>{group.category}</h2>
+                          <span>{group.items.length} tools</span>
                         </div>
                       </div>
                       <div className="skill-pills">
-                        {groupSkills.map((skill) => (
-                          <TechChip key={skill.id} name={skill.name} />
+                        {group.items.map((skill) => (
+                          <TechChip key={skill} name={skill} />
                         ))}
                       </div>
                     </Card>
@@ -62,7 +62,7 @@ export default async function SkillsPage() {
           </div>
         </section>
       </main>
-      <SiteFooter name={profile.name} email={profile.email} socialLinks={socialLinks} />
+      <SiteFooter name={profile.name} email={profile.email} socialLinks={profile.socialLinks} />
     </div>
   );
 }

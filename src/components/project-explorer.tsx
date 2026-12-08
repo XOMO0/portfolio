@@ -8,7 +8,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import type { ProjectItem } from "@/lib/content";
+import type { ImageAsset, ProjectItem } from "@/lib/content";
 import { DURATION, EASE_OUT } from "@/lib/motion";
 import { TechChip } from "@/lib/tech-icons";
 import { useHydratedReducedMotion } from "@/lib/use-reduced-motion";
@@ -32,16 +32,14 @@ export function ProjectExplorerSkeleton() {
 }
 
 function ProjectCardCover({
-  src,
-  alt,
+  cover,
   index,
 }: {
-  src: string | null;
-  alt: string;
+  cover: ImageAsset | null;
   index: number;
 }) {
   const [loaded, setLoaded] = useState(false);
-  if (!src) {
+  if (!cover) {
     return (
       <div className="project-art-mark" aria-hidden="true">
         <span>{String(index + 1).padStart(2, "0")}</span>
@@ -53,10 +51,10 @@ function ProjectCardCover({
     <>
       {!loaded ? <div className="skeleton-shimmer project-art-skeleton" aria-hidden="true" /> : null}
       <Image
-        src={src}
-        alt={alt}
-        width={1200}
-        height={720}
+        src={cover.src}
+        alt={cover.alt}
+        width={cover.width}
+        height={cover.height}
         sizes="(max-width: 720px) 100vw, 560px"
         className={loaded ? "is-loaded" : "is-loading"}
         onLoad={() => setLoaded(true)}
@@ -66,13 +64,11 @@ function ProjectCardCover({
 }
 
 function ProjectCardItem({ project, index }: { project: ProjectItem; index: number }) {
-  const coverAlt = project.media[0]?.alt_text || project.media[0]?.caption || `${project.title} preview`;
-
   return (
     <Card className="project-card">
       <Link href={`/projects/${project.slug}`} className="project-art-link" aria-label={`Open ${project.title} case study`}>
         <div className={`project-art project-art-${index % 4}`}>
-          <ProjectCardCover src={project.cover_url} alt={coverAlt} index={index} />
+          <ProjectCardCover cover={project.cover} index={index} />
           <div className="project-art-badges">
             <Badge variant="outline">{project.category}</Badge>
             <Badge variant={project.featured ? "accent" : "success"}>
@@ -97,7 +93,7 @@ function ProjectCardItem({ project, index }: { project: ProjectItem; index: numb
                 {project.title}
               </Link>
             </h3>
-            <p>{project.short_description}</p>
+            <p>{project.outcome}</p>
           </div>
           <Link href={`/projects/${project.slug}`} className="project-arrow" aria-label={`Read ${project.title} case study`}>
             <ArrowUpRight size={17} strokeWidth={1.5} aria-hidden="true" />
@@ -190,7 +186,7 @@ function ProjectExplorerInner({
   }
 
   const filteredAll = projects.filter((project) => {
-    const matchesText = `${project.title} ${project.short_description} ${project.technologies.join(" ")}`
+    const matchesText = `${project.title} ${project.outcome} ${project.technologies.join(" ")}`
       .toLowerCase()
       .includes(query.trim().toLowerCase());
     return (
@@ -313,9 +309,9 @@ function ProjectExplorerInner({
             MT<span>.</span>
           </div>
           <div>
-            <p className="micro-label">PROJECTS IN PROGRESS</p>
-            <h3>Case studies are being prepared.</h3>
-            <p>Published projects will appear here once finalized in the CMS.</p>
+            <p className="micro-label">PROJECTS</p>
+            <h3>No published projects yet.</h3>
+            <p>Add Markdown files in content/projects/ to publish your projects.</p>
           </div>
         </div>
       )}

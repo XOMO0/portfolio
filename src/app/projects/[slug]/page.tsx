@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  Calendar,
   CheckCircle2,
   Code2,
   Compass,
@@ -28,30 +29,29 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { IconBadge } from "@/components/ui/icon-badge";
 import { VideoEmbed } from "@/components/video-embed";
-import { getSiteContent } from "@/lib/content";
+import { getProfile, getProject, getProjects } from "@/lib/content";
 import { TechChip } from "@/lib/tech-icons";
 import { getVideoEmbedUrl } from "@/lib/video";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const revalidate = 3600;
+export const dynamic = "force-static";
 
 export async function generateStaticParams() {
-  const { projects } = await getSiteContent();
-  return projects.map((project) => ({ slug: project.slug }));
+  return getProjects().map((project) => ({ slug: project.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const project = (await getSiteContent()).projects.find((item) => item.slug === slug);
+  const project = getProject(slug);
   return project
     ? {
         title: project.title,
-        description: project.short_description,
+        description: project.outcome,
         openGraph: {
           title: project.title,
-          description: project.short_description,
-          images: project.cover_url ? [project.cover_url] : undefined,
+          description: project.outcome,
+          images: project.cover ? [project.cover.src] : undefined,
         },
       }
     : { title: "Project not found" };
@@ -59,7 +59,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
-  const { projects, profile, socialLinks } = await getSiteContent();
+  const projects = getProjects();
+  const profile = getProfile();
   const currentIndex = projects.findIndex((item) => item.slug === slug);
   if (currentIndex === -1) notFound();
 
@@ -67,9 +68,6 @@ export default async function ProjectPage({ params }: Props) {
   const prevProject = currentIndex > 0 ? projects[currentIndex - 1] : null;
   const nextProject = currentIndex < projects.length - 1 ? projects[currentIndex + 1] : null;
   const videoUrl = getVideoEmbedUrl(project.video_url);
-
-  const roleSummary = `Developer & Builder (${project.category}) — responsible for end-to-end design, implementation, and verification.`;
-  const resultText = [project.results, project.challenges].filter(Boolean).join("\n\n");
 
   return (
     <div className="site-shell">
@@ -87,9 +85,15 @@ export default async function ProjectPage({ params }: Props) {
               <Badge variant={project.featured ? "accent" : "success"}>
                 {project.featured ? "Featured" : "Published"}
               </Badge>
+              {project.timeline ? (
+                <Badge variant="default">
+                  <Calendar size={11} strokeWidth={1.5} aria-hidden="true" />
+                  <span>{project.timeline}</span>
+                </Badge>
+              ) : null}
             </div>
             <h1>{project.title}</h1>
-            <p className="project-detail-lede">{project.short_description}</p>
+            <p className="project-detail-lede">{project.outcome}</p>
             <div className="tag-row">
               {project.technologies.map((technology) => (
                 <TechChip key={technology} name={technology} />
@@ -119,13 +123,13 @@ export default async function ProjectPage({ params }: Props) {
             </div>
           </header>
 
-          {project.cover_url ? (
+          {project.cover ? (
             <div className="detail-cover">
               <Image
-                src={project.cover_url}
-                alt={project.media[0]?.alt_text || `${project.title} cover`}
-                width={1600}
-                height={900}
+                src={project.cover.src}
+                alt={project.cover.alt}
+                width={project.cover.width}
+                height={project.cover.height}
                 sizes="(max-width: 1140px) 100vw, 1140px"
                 priority
               />
@@ -134,42 +138,12 @@ export default async function ProjectPage({ params }: Props) {
 
           <div className="detail-content">
             <div className="detail-main">
-              <DetailSection title="Overview" icon={<Compass size={14} strokeWidth={1.5} />} value={project.overview} />
-
-              <DetailSection title="My role" icon={<UserCheck size={14} strokeWidth={1.5} />} value={roleSummary} />
-
-              <DetailSection title="Problem" icon={<Target size={14} strokeWidth={1.5} />} value={project.problem_statement} />
-
-              {project.features.length || project.objectives.length || project.solution ? (
-                <DetailSection title="What I built" icon={<ListChecks size={14} strokeWidth={1.5} />} value={project.solution}>
-                  {project.features.length ? (
-                    <ul className="feature-list">
-                      {project.features.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                  ) : null}
-                  {!project.features.length && project.objectives.length ? (
-                    <ul>
-                      {project.objectives.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                  ) : null}
-                </DetailSection>
-              ) : null}
-
-              <DetailSection
-                title="Architecture"
-                icon={<Layers size={14} strokeWidth={1.5} />}
-                value={[project.architecture, project.implementation_details].filter(Boolean).join("\n\n") || null}
-              />
-
-              <DetailSection
-                title="Result or learning"
-                icon={<CheckCircle2 size={14} strokeWidth={1.5} />}
-                value={resultText || null}
-              />
+              <DetailSection title="Overview" icon={<Compass size={14} strokeWidth={1.5} />} value={project.sections.overview} />
+              <DetailSection title="My role" icon={<UserCheck size={14} strokeWidth={1.5} />} value={project.role} />
+              <DetailSection title="Problem" icon={<Target size={14} strokeWidth={1.5} />} value={project.sections.problem} />
+              <DetailSection title="What I built" icon={<ListChecks size={14} strokeWidth={1.5} />} value={project.sections.whatIBuilt} />
+              <DetailSection title="Architecture" icon={<Layers size={14} strokeWidth={1.5} />} value={project.sections.architecture} />
+              <DetailSection title="Result" icon={<CheckCircle2 size={14} strokeWidth={1.5} />} value={project.sections.result} />
             </div>
 
             <aside className="detail-sidebar">
@@ -183,13 +157,17 @@ export default async function ProjectPage({ params }: Props) {
                     <TechChip key={technology} name={technology} />
                   ))}
                 </div>
-                <p className="detail-sidebar-note">Only verified CV and CMS details are displayed.</p>
+                {project.timeline ? (
+                  <p className="detail-sidebar-note">
+                    <strong>Timeline:</strong> {project.timeline}
+                  </p>
+                ) : null}
               </Card>
             </aside>
           </div>
 
           {project.architecture_diagram &&
-          (project.architecture_diagram.nodes.length || project.architecture_diagram.fallback_image_url) ? (
+          (project.architecture_diagram.nodes.length || project.architecture_diagram.fallback_image) ? (
             <ArchitectureLazy diagram={project.architecture_diagram} title={project.title} />
           ) : null}
 
@@ -248,7 +226,7 @@ export default async function ProjectPage({ params }: Props) {
           ) : null}
         </article>
       </main>
-      <SiteFooter name={profile.name} email={profile.email} socialLinks={socialLinks} />
+      <SiteFooter name={profile.name} email={profile.email} socialLinks={profile.socialLinks} />
     </div>
   );
 }
@@ -257,22 +235,19 @@ function DetailSection({
   title,
   value,
   icon,
-  children,
 }: {
   title: string;
   value?: string | null;
   icon?: ReactNode;
-  children?: ReactNode;
 }) {
-  if (!value && !children) return null;
+  if (!value) return null;
   return (
     <Reveal className="detail-section">
       <div className="detail-section-head">
         {icon ? <IconBadge icon={Layers} size={14} tone="accent" /> : null}
         <h2 className="detail-section-label">{title}</h2>
       </div>
-      {value ? <MarkdownContent content={value} /> : null}
-      {children}
+      <MarkdownContent content={value} />
     </Reveal>
   );
 }

@@ -8,6 +8,7 @@ import {
   GraduationCap,
   Mail,
   MapPin,
+  Phone,
   Wrench,
 } from "lucide-react";
 import Link from "next/link";
@@ -23,22 +24,21 @@ import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { IconBadge } from "@/components/ui/icon-badge";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { getSiteContent } from "@/lib/content";
-import { isSupabaseConfigured } from "@/lib/supabase/server";
+import { isContactEmailConfigured } from "@/lib/contact-validation";
+import { getFeaturedProjects, getSiteContent } from "@/lib/content";
 import { TechChip } from "@/lib/tech-icons";
 
-export const revalidate = 3600;
+export const dynamic = "force-static";
 
-export default async function Home() {
-  const content = await getSiteContent();
-  const groups = [...new Set(content.skills.map((skill) => skill.category))].slice(0, 5);
+export default function Home() {
+  const content = getSiteContent();
+  const featuredProjects = getFeaturedProjects(4);
+  const groups = content.skillCategories.slice(0, 5);
   const topTech = [...new Set(content.skills.map((s) => s.name))].slice(0, 4);
   const primaryEdu = content.education[0];
   const degreeLabel = primaryEdu
-    ? [primaryEdu.specialization || primaryEdu.degree, primaryEdu.passing_year].filter(Boolean).join(" · ")
+    ? [primaryEdu.specialization || primaryEdu.degree, primaryEdu.endYear].filter(Boolean).join(" · ")
     : null;
-
-  const selectedProjects = [...content.projects].sort((a, b) => Number(b.featured) - Number(a.featured));
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://monishtembhurne.dev";
   const personJsonLd = {
@@ -69,13 +69,14 @@ export default async function Home() {
           name={content.profile.name}
           location={content.profile.location}
           headline={content.profile.headline}
-          summary={content.profile.summary}
+          summary={content.profile.shortBio}
           resumeUrl={content.profile.resume_url}
           socialLinks={content.socialLinks}
           email={content.profile.email}
           degreeLabel={degreeLabel}
           internshipCount={content.experience.length}
           topTech={topTech}
+          photo={content.profile.photo}
         />
 
         {/* 2. Selected Work (3-4 Featured Projects) */}
@@ -88,7 +89,7 @@ export default async function Home() {
               description="Each case study covers the problem, stack, architecture, and outcome."
               icon={<FolderKanban size={13} strokeWidth={1.5} />}
             />
-            <ProjectExplorer projects={selectedProjects} showFilters={false} limit={4} />
+            <ProjectExplorer projects={featuredProjects} showFilters={false} limit={4} />
             <div className="section-footer-link">
               <ButtonLink href="/projects" variant="secondary" size="sm" className="btn-arrow-slide">
                 <span>View all projects</span>
@@ -135,12 +136,12 @@ export default async function Home() {
                           </h3>
                           <p>{item.institution}</p>
                         </div>
-                        {item.passing_year ? <Badge variant="outline">{item.passing_year}</Badge> : null}
+                        {item.endYear ? <Badge variant="outline">{item.endYear}</Badge> : null}
                       </div>
                       {item.grade ? <p className="edu-highlight">Grade: {item.grade}</p> : null}
-                      {item.description ? <p className="edu-desc">{item.description}</p> : null}
-                      {item.certificate_url ? (
-                        <Link className="text-link ui-link-underline" href={item.certificate_url} target="_blank">
+                      {item.highlights ? <p className="edu-desc">{item.highlights}</p> : null}
+                      {item.certificate ? (
+                        <Link className="text-link ui-link-underline" href={item.certificate} target="_blank">
                           <span>View certificate</span>
                           <ArrowUpRight size={13} strokeWidth={1.5} aria-hidden="true" />
                         </Link>
@@ -155,9 +156,9 @@ export default async function Home() {
                       <Card key={cert.id} className="cert-compact-card">
                         <IconBadge icon={Award} size={15} tone="blue" />
                         <div>
-                          <strong>{cert.name}</strong>
+                          <strong>{cert.title}</strong>
                           <span>
-                            {[cert.issuer, cert.issue_date?.slice(0, 4)].filter(Boolean).join(" · ")}
+                            {[cert.issuer, cert.year].filter(Boolean).join(" · ")}
                           </span>
                         </div>
                       </Card>
@@ -175,21 +176,18 @@ export default async function Home() {
                 icon={<Wrench size={13} strokeWidth={1.5} />}
               />
               <div className="skills-compact-list">
-                {groups.map((group) => {
-                  const groupSkills = content.skills.filter((skill) => skill.category === group);
-                  return (
-                    <Reveal key={group}>
-                      <Card className="skill-compact-card">
-                        <h3>{group}</h3>
-                        <div className="skill-pills">
-                          {groupSkills.map((skill) => (
-                            <TechChip key={skill.id} name={skill.name} />
-                          ))}
-                        </div>
-                      </Card>
-                    </Reveal>
-                  );
-                })}
+                {groups.map((group) => (
+                  <Reveal key={group.category}>
+                    <Card className="skill-compact-card">
+                      <h3>{group.category}</h3>
+                      <div className="skill-pills">
+                        {group.items.map((skill) => (
+                          <TechChip key={skill} name={skill} />
+                        ))}
+                      </div>
+                    </Card>
+                  </Reveal>
+                ))}
               </div>
             </div>
           </div>
@@ -216,6 +214,17 @@ export default async function Home() {
                     <div>
                       <span>Email</span>
                       <strong>{content.profile.email}</strong>
+                    </div>
+                    <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
+                  </a>
+                ) : null}
+
+                {content.profile.phone ? (
+                  <a href={`tel:${content.profile.phone}`} className="contact-method-card">
+                    <IconBadge icon={Phone} size={17} tone="blue" />
+                    <div>
+                      <span>Phone</span>
+                      <strong>{content.profile.phone}</strong>
                     </div>
                     <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
                   </a>
@@ -256,7 +265,7 @@ export default async function Home() {
 
             <Reveal delay={0.08}>
               <Card className="contact-form-card">
-                <ContactForm configured={isSupabaseConfigured()} email={content.profile.email} />
+                <ContactForm configured={isContactEmailConfigured()} email={content.profile.email} />
               </Card>
             </Reveal>
           </div>

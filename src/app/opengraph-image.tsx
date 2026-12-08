@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { getSiteContent } from "@/lib/content";
 
+export const dynamic = "force-static";
 export const alt = "Monish Tembhurne Portfolio";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";

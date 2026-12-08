@@ -1,7 +1,7 @@
 "use client";
 
-import { ArrowUpRight, CheckCircle2, Clock, Loader2, Mail, AlertCircle } from "lucide-react";
-import { useActionState, useState } from "react";
+import { AlertCircle, ArrowUpRight, CheckCircle2, Clock, Loader2, Mail } from "lucide-react";
+import { useActionState, useEffect, useState } from "react";
 import { sendContactMessage, type ContactState } from "@/app/contact-actions";
 
 const initialState: ContactState = { status: "idle", message: "" };
@@ -9,6 +9,14 @@ const initialState: ContactState = { status: "idle", message: "" };
 export function ContactForm({ configured, email }: { configured: boolean; email: string }) {
   const [state, formAction, pending] = useActionState(sendContactMessage, initialState);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [startedAt, setStartedAt] = useState("");
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      setStartedAt(String(Date.now()));
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
 
   function validateField(name: string, value: string) {
     const trimmed = value.trim();
@@ -29,6 +37,8 @@ export function ContactForm({ configured, email }: { configured: boolean; email:
     <div className="contact-form-wrap">
       {configured ? (
         <form action={formAction} className="contact-form" noValidate>
+          <input type="hidden" name="startedAt" value={startedAt} />
+
           <div className="form-row">
             <div className="floating-field">
               <input
@@ -82,7 +92,7 @@ export function ContactForm({ configured, email }: { configured: boolean; email:
           </div>
 
           <div className="floating-field floating-field-select">
-            <select id="contact-category" name="category" required defaultValue="Other">
+            <select id="contact-category" name="category" required defaultValue="Job Opportunity">
               <option>Job Opportunity</option>
               <option>Freelance</option>
               <option>Collaboration</option>
@@ -105,7 +115,7 @@ export function ContactForm({ configured, email }: { configured: boolean; email:
               aria-describedby={errors.message ? "err-message" : undefined}
               onBlur={(e) => validateField("message", e.target.value)}
             />
-            <label htmlFor="contact-message">Project details or message</label>
+            <label htmlFor="contact-message">Message</label>
             {errors.message ? <span id="err-message" className="field-error">{errors.message}</span> : null}
           </div>
 
@@ -147,28 +157,28 @@ export function ContactForm({ configured, email }: { configured: boolean; email:
 
           {state.status === "error" ? (
             <p className="form-fallback">
-              If the form keeps failing, email{" "}
+              Prefer email? Reach me directly at{" "}
               <a href={`mailto:${email}`}>
                 <Mail size={12} strokeWidth={1.5} aria-hidden="true" /> {email}
               </a>
               .
             </p>
           ) : null}
-
-          <p className="contact-privacy">
-            Your details are used only to respond to this enquiry. Messages are visible only to the portfolio
-            administrator.
-          </p>
         </form>
       ) : (
         <div className="form-setup-note">
-          <p>The message form is waiting for its secure database connection. You can reach me directly at:</p>
-          <a className="text-link" href={`mailto:${email}`}>
-            <Mail size={14} strokeWidth={1.5} aria-hidden="true" />
+          <p>
+            Send an email directly and I&apos;ll typically reply within 1–2 business days:
+          </p>
+          <a className="ui-btn ui-btn-primary ui-btn-md btn-arrow-slide" href={`mailto:${email}`}>
+            <Mail size={15} strokeWidth={1.5} aria-hidden="true" />
             <span>{email}</span>
-            <ArrowUpRight size={13} strokeWidth={1.5} aria-hidden="true" />
+            <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
           </a>
-          <p className="contact-privacy">Your message is used only to respond to your enquiry.</p>
+          <p className="contact-privacy">
+            Direct email is active immediately; automated form delivery enables automatically once Resend environment
+            keys are configured.
+          </p>
         </div>
       )}
     </div>
