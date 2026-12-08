@@ -6,6 +6,8 @@ import { Reveal } from "@/components/reveal";
 import { getSiteContent } from "@/lib/content";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
 
+export const revalidate = 3600;
+
 export const metadata: Metadata = { title: "Contact | Monish Tembhurne", description: "Get in touch with Monish Tembhurne about software, data science and AI projects." };
 
 export default async function ContactPage() {

@@ -231,3 +231,4 @@ for update to authenticated using (
     or (bucket_id = 'portfolio-documents' and lower(storage.extension(name)) = 'pdf')
   )
 );
+

@@ -3,6 +3,8 @@ import { FloatingNav } from "@/components/floating-nav";
 import { ProjectExplorer } from "@/components/project-explorer";
 import { getSiteContent } from "@/lib/content";
 
+export const revalidate = 3600;
+
 export const metadata: Metadata = { title: "Projects | Monish Tembhurne", description: "Software products, engineering projects and experiments by Monish Tembhurne." };
 
 export default async function ProjectsPage() {

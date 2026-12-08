@@ -9,6 +9,8 @@ import Image from "next/image";
 import { getSiteContent } from "@/lib/content";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
 
+export const revalidate = 3600;
+
 export default async function Home() {
   const content = await getSiteContent();
   const groups = [...new Set(content.skills.map((skill) => skill.category))];

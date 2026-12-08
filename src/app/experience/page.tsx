@@ -4,6 +4,8 @@ import { FloatingNav } from "@/components/floating-nav";
 import { Reveal } from "@/components/reveal";
 import { getSiteContent } from "@/lib/content";
 
+export const revalidate = 3600;
+
 export const metadata: Metadata = { title: "Experience | Monish Tembhurne", description: "Internship experience in computer vision, machine learning and business intelligence." };
 
 export default async function ExperiencePage() {

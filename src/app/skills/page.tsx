@@ -3,6 +3,8 @@ import { FloatingNav } from "@/components/floating-nav";
 import { Reveal } from "@/components/reveal";
 import { getSiteContent } from "@/lib/content";
 
+export const revalidate = 3600;
+
 export const metadata: Metadata = { title: "Skills | Monish Tembhurne", description: "Technical skills across data science, machine learning, computer vision and software engineering." };
 
 export default async function SkillsPage() {

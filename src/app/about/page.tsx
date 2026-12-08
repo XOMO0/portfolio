@@ -6,6 +6,8 @@ import { MarkdownContent } from "@/components/markdown-content";
 import { Reveal } from "@/components/reveal";
 import { getSiteContent } from "@/lib/content";
 
+export const revalidate = 3600;
+
 export const metadata: Metadata = { title: "About | Monish Tembhurne", description: "About Monish Tembhurne, his education and interests in data science, AI and software." };
 
 export default async function AboutPage() {

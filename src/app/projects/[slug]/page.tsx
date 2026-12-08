@@ -15,6 +15,13 @@ import { ProjectWalkthrough } from "@/components/project-walkthrough";
 
 type Props = { params: Promise<{ slug: string }> };
 
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  const { projects } = await getSiteContent();
+  return projects.map((project) => ({ slug: project.slug }));
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const project = (await getSiteContent()).projects.find((item) => item.slug === slug);
