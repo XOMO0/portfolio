@@ -54,6 +54,8 @@ test("all repository /content files load cleanly and pass Zod validation", () =>
   const dashe = getProject("dashe-pos");
   assert.ok(dashe);
   assert.equal(dashe?.slug, "dashe-pos");
+  assert.equal(dashe?.cover?.src, "/images/projects/dashe-pos/products-inventory.jpg");
+  assert.equal(dashe?.media.length, 4);
   assert.ok(dashe?.sections.overview);
   assert.ok(dashe?.sections.whatIBuilt);
   assert.ok(dashe?.sections.architecture);

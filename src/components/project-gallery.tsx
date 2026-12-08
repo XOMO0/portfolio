@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type TouchEvent } from "react";
+import { createPortal } from "react-dom";
 import { DURATION, EASE_OUT } from "@/lib/motion";
 import { useHydratedReducedMotion } from "@/lib/use-reduced-motion";
 
@@ -97,67 +98,72 @@ export function ProjectGallery({
         })}
       </div>
 
-      <AnimatePresence>
-        {active && activeIndex !== null ? (
-          <motion.div
-            className="lightbox-backdrop"
-            role="dialog"
-            aria-modal="true"
-            aria-label={`${projectTitle} screenshot viewer (${activeIndex + 1} of ${images.length})`}
-            initial={reduceMotion ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={reduceMotion ? undefined : { opacity: 0 }}
-            transition={{ duration: DURATION.fast, ease: EASE_OUT }}
-            onClick={close}
-            onTouchStart={onTouchStart}
-            onTouchEnd={onTouchEnd}
-          >
-            <div className="lightbox-inner" onClick={(event) => event.stopPropagation()}>
-              <div className="lightbox-toolbar">
-                <span className="lightbox-counter">
-                  {activeIndex + 1} / {images.length}
-                </span>
-                <button
-                  ref={closeButtonRef}
-                  type="button"
-                  className="lightbox-btn"
+      {typeof document !== "undefined"
+        ? createPortal(
+            <AnimatePresence>
+              {active && activeIndex !== null ? (
+                <motion.div
+                  className="lightbox-backdrop"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={`${projectTitle} screenshot viewer (${activeIndex + 1} of ${images.length})`}
+                  initial={reduceMotion ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={reduceMotion ? undefined : { opacity: 0 }}
+                  transition={{ duration: DURATION.fast, ease: EASE_OUT }}
                   onClick={close}
-                  aria-label="Close image preview"
+                  onTouchStart={onTouchStart}
+                  onTouchEnd={onTouchEnd}
                 >
-                  <X size={20} strokeWidth={1.5} aria-hidden="true" />
-                </button>
-              </div>
+                  <div className="lightbox-inner" onClick={(event) => event.stopPropagation()}>
+                    <div className="lightbox-toolbar">
+                      <span className="lightbox-counter">
+                        {activeIndex + 1} / {images.length}
+                      </span>
+                      <button
+                        ref={closeButtonRef}
+                        type="button"
+                        className="lightbox-btn"
+                        onClick={close}
+                        aria-label="Close image preview"
+                      >
+                        <X size={20} strokeWidth={1.5} aria-hidden="true" />
+                      </button>
+                    </div>
 
-              <div className="lightbox-stage">
-                {images.length > 1 ? (
-                  <button type="button" className="lightbox-nav lightbox-prev" onClick={prev} aria-label="Previous screenshot">
-                    <ChevronLeft size={22} strokeWidth={1.5} aria-hidden="true" />
-                  </button>
-                ) : null}
+                    <div className="lightbox-stage">
+                      {images.length > 1 ? (
+                        <button type="button" className="lightbox-nav lightbox-prev" onClick={prev} aria-label="Previous screenshot">
+                          <ChevronLeft size={22} strokeWidth={1.5} aria-hidden="true" />
+                        </button>
+                      ) : null}
 
-                <Image
-                  src={active.url}
-                  alt={active.alt_text || active.caption || `${projectTitle} screenshot ${activeIndex + 1}`}
-                  width={1600}
-                  height={1000}
-                  sizes="95vw"
-                  unoptimized={unoptimized}
-                />
+                      <Image
+                        src={active.url}
+                        alt={active.alt_text || active.caption || `${projectTitle} screenshot ${activeIndex + 1}`}
+                        width={1600}
+                        height={1000}
+                        sizes="95vw"
+                        unoptimized={unoptimized}
+                      />
 
-                {images.length > 1 ? (
-                  <button type="button" className="lightbox-nav lightbox-next" onClick={next} aria-label="Next screenshot">
-                    <ChevronRight size={22} strokeWidth={1.5} aria-hidden="true" />
-                  </button>
-                ) : null}
-              </div>
+                      {images.length > 1 ? (
+                        <button type="button" className="lightbox-nav lightbox-next" onClick={next} aria-label="Next screenshot">
+                          <ChevronRight size={22} strokeWidth={1.5} aria-hidden="true" />
+                        </button>
+                      ) : null}
+                    </div>
 
-              {active.caption || active.alt_text ? (
-                <p className="lightbox-caption">{active.caption || active.alt_text}</p>
+                    {active.caption || active.alt_text ? (
+                      <p className="lightbox-caption">{active.caption || active.alt_text}</p>
+                    ) : null}
+                  </div>
+                </motion.div>
               ) : null}
-            </div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+            </AnimatePresence>,
+            document.body,
+          )
+        : null}
     </>
   );
 }

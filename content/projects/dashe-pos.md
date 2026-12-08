@@ -1,13 +1,13 @@
 ---
-title: "Dash POS"
+title: "DASHE POS — Offline Retail POS & Inventory System"
 category: "Software Product"
-summary: "Offline Windows desktop point-of-sale and inventory application built for small retail and kirana stores."
-outcome: "Offline Windows desktop POS and inventory app built with Flutter and SQLite for small retail and kirana stores."
-role: "Sole Developer — Flutter UI, local SQLite schema, Riverpod state, and CI/CD release packaging"
+summary: "Offline-first retail point-of-sale and inventory desktop application built for small retail and kirana stores."
+outcome: "Offline-first desktop POS and inventory app with billing, barcode checkout, GST calculations, four-language support, and CI/CD packaging — more updates coming."
+role: "Sole Developer — Led Flutter UI development, local SQLite schema design, Riverpod state management, and CI/CD release packaging."
 status: "published"
 featured: true
 order: 1
-timeline: "Personal Product"
+timeline: "Active · Updates Coming"
 tech:
   - "Flutter"
   - "Dart"
@@ -18,8 +18,32 @@ links:
   live: null
   source: null
   video: null
-cover: null
-gallery: []
+cover:
+  src: "/images/projects/dashe-pos/products-inventory.jpg"
+  width: 1024
+  height: 640
+  alt: "DASHE POS inventory screen showing total products, low stock alerts, stock value, and expiring items"
+gallery:
+  - src: "/images/projects/dashe-pos/products-inventory.jpg"
+    width: 1024
+    height: 640
+    alt: "DASHE POS Products and Inventory catalog with stock alerts and barcode scan controls"
+    caption: "Products & Inventory — Total stock KPIs, low-stock and expiry alerts, barcode lookup, and grid/list/table views."
+  - src: "/images/projects/dashe-pos/billing-multilingual.png"
+    width: 1024
+    height: 640
+    alt: "DASHE POS Billing checkout with Marathi item labels, Cash/UPI/Card/Udhar options, and GST breakdown"
+    caption: "Multi-Language Billing — Regional Marathi catalog items alongside GST/CGST/SGST tax breakdown and tender modes."
+  - src: "/images/projects/dashe-pos/billing-barcode-checkout.png"
+    width: 1024
+    height: 640
+    alt: "DASHE POS Barcode checkout and fast cash tender screen"
+    caption: "Fast Barcode Checkout — Instant cart billing, quick cash pad denominations, and F5 print workflow."
+  - src: "/images/projects/dashe-pos/settings-appearance.png"
+    width: 1024
+    height: 640
+    alt: "DASHE POS Settings screen for store GST details, localization, backup, licensing, and themes"
+    caption: "Store Configuration & Themes — Store GST profile, localization, backup/data tools, offline licensing, and accent palettes."
 architecture: null
 walkthrough: null
 ---
@@ -30,21 +54,21 @@ Designed and built an offline-first retail point-of-sale and inventory desktop a
 
 ## Problem
 
-Small retail and kirana stores often operate with unreliable internet and need fast local billing, barcode lookup, and stock control without cloud lock-in.
+Small retail and kirana stores often operate with unreliable internet connections and need fast local billing, barcode lookup, and stock control without cloud lock-in.
 
 ## What I built
 
-- Billing and barcode scanner checkout workflow
-- Fast product search and local SQLite inventory tracking
+- Billing and barcode-scanner checkout workflow
+- Fast product search with local SQLite inventory tracking
 - Sales reporting dashboard with CSV export
-- Offline licensing workflow and four-language interface
-- Automated Windows installer build workflow via GitHub Actions
+- Offline licensing workflow
+- Four-language interface
+- Automated Windows installer builds through GitHub Actions
 
 ## Architecture
 
-Local-first Windows desktop client using Flutter and Riverpod for reactive state management, embedded SQLite for zero-latency local persistence, and GitHub Actions for repeatable CI/CD packaging.
+A local-first Windows desktop client built with Flutter and Riverpod for reactive state management, embedded SQLite for zero-latency persistence, and GitHub Actions for repeatable CI/CD packaging.
 
 ## Result
 
-Delivered a working offline desktop POS workflow with automated release packaging; verified licensing audit details, automated test counts, and store metrics are pending export from the source repository.
-
+Delivered a working offline desktop POS workflow with automated release packaging. **Further updates and upcoming builds are actively on the way** — licensing audit details, automated test counts, and store metrics are pending export from the source repository.

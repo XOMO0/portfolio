@@ -894,6 +894,7 @@ button, a {
   display: block;
 }
 .project-art {
+  aspect-ratio: 16 / 10;
   min-height: 210px;
   position: relative;
   overflow: hidden;
@@ -908,6 +909,7 @@ button, a {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: top center;
   transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
 }
 .project-art img.is-loading {
@@ -2149,20 +2151,19 @@ a.contact-method-card:hover {
   margin-top: 22px;
 }
 .detail-cover {
-  min-height: 320px;
-  max-height: 540px;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   overflow: hidden;
   display: grid;
   place-items: center;
-  background: var(--surface);
+  background: #0d1112;
 }
 .detail-cover img {
   width: 100%;
-  height: 100%;
-  max-height: 540px;
-  object-fit: cover;
+  height: auto;
+  max-height: 680px;
+  object-fit: contain;
+  display: block;
 }
 .detail-cover-empty span {
   color: var(--muted);
@@ -2277,8 +2278,8 @@ a.contact-method-card:hover {
 }
 .detail-gallery {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
 }
 .detail-gallery-item {
   margin: 0;
@@ -2286,21 +2287,25 @@ a.contact-method-card:hover {
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface);
+  display: flex;
+  flex-direction: column;
 }
 .gallery-trigger {
   position: relative;
   display: block;
   width: 100%;
+  aspect-ratio: 16 / 10;
   border: 0;
   padding: 0;
-  background: transparent;
+  background: #0d1112;
   cursor: zoom-in;
+  overflow: hidden;
 }
 .gallery-trigger img {
   display: block;
   width: 100%;
-  max-height: 380px;
-  object-fit: cover;
+  height: 100%;
+  object-fit: contain;
 }
 .gallery-expand-badge {
   position: absolute;
@@ -2325,7 +2330,7 @@ a.contact-method-card:hover {
 .lightbox-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 80;
+  z-index: 210;
   background: rgba(5, 6, 11, 0.92);
   backdrop-filter: blur(10px);
   display: grid;
