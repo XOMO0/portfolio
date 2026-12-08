@@ -1,138 +1,343 @@
-import { ArrowDown, ArrowRight, ArrowUpRight, BriefcaseBusiness, Code2, MapPin } from "lucide-react";
-import { ContactForm } from "@/components/contact-form";
-import { FloatingNav } from "@/components/floating-nav";
-import { ProjectExplorer } from "@/components/project-explorer";
-import { MarkdownContent } from "@/components/markdown-content";
-import { Reveal } from "@/components/reveal";
+import {
+  ArrowUpRight,
+  Award,
+  BrainCircuit,
+  BriefcaseBusiness,
+  Code2,
+  Cpu,
+  FileText,
+  FolderKanban,
+  GraduationCap,
+  Layers,
+  Mail,
+  MapPin,
+  Sparkles,
+  User,
+  Wrench,
+} from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
+import { ContactForm } from "@/components/contact-form";
+import { ExperienceTimeline } from "@/components/experience-timeline";
+import { FloatingNav } from "@/components/floating-nav";
+import { HeroSection } from "@/components/hero-section";
+import { MarkdownContent } from "@/components/markdown-content";
+import { AnimatedCounter, TechMarquee } from "@/components/motion/animated-text";
+import { ParallaxLayer } from "@/components/motion/parallax-layer";
+import { Stagger, StaggerItem } from "@/components/motion/stagger";
+import { ProjectExplorer } from "@/components/project-explorer";
+import { Reveal } from "@/components/reveal";
+import { SiteFooter } from "@/components/site-footer";
+import { ButtonLink } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { IconBadge } from "@/components/ui/icon-badge";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { getSiteContent } from "@/lib/content";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
+import { getTechIcon, TechChip } from "@/lib/tech-icons";
 
 export const revalidate = 3600;
 
 export default async function Home() {
   const content = await getSiteContent();
   const groups = [...new Set(content.skills.map((skill) => skill.category))];
+  const marqueeTech = [...new Set([
+    ...content.skills.map((s) => s.name),
+    ...content.projects.flatMap((p) => p.technologies),
+  ])].slice(0, 16);
+
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://monishtembhurne.dev";
+  const personJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: content.profile.name,
+    jobTitle: content.profile.headline,
+    description: content.siteDescription,
+    url: siteUrl,
+    email: content.profile.email ? `mailto:${content.profile.email}` : undefined,
+    address: content.profile.location
+      ? { "@type": "PostalAddress", addressLocality: content.profile.location }
+      : undefined,
+    sameAs: content.socialLinks.map((link) => link.url),
+  };
+
+  const strengths = [
+    {
+      title: "Applied ML & Vision",
+      description: "CPU-optimized computer vision pipelines and reproducible regression workflows tracked with MLflow.",
+      icon: BrainCircuit,
+    },
+    {
+      title: "Product Engineering",
+      description: "Offline-first desktop & full-stack web apps engineered with clean schemas, automated tests, and CI/CD.",
+      icon: Layers,
+    },
+    {
+      title: "Data Storytelling",
+      description: "Turning raw operational datasets into clear DAX models, Power BI dashboards, and measurable decisions.",
+      icon: Cpu,
+    },
+  ];
 
   return (
-    <main>
+    <div className="site-shell">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+      />
       <FloatingNav />
 
-      <section className="hero-section" id="home">
-        <div className="hero-glow hero-glow-purple" />
-        <div className="hero-glow hero-glow-blue" />
-        <Reveal className="hero-content">
-          <p className="eyebrow"><span className="eyebrow-line" />{content.profile.location}</p>
-          <h1>Hey, I&apos;m <span>Monish.</span></h1>
-          <p className="hero-subtitle">{content.profile.headline}</p>
-          <div className="hero-intro"><MarkdownContent content={content.profile.summary} /></div>
-          <p className="hero-support">Exploring the intersection of AI, computer vision, data science and software engineering.</p>
-          <div className="hero-actions">
-            <a className="button button-primary" href="#projects">Explore my projects <ArrowRight size={16} /></a>
-            <a className="button button-outline" href="#about">More about me <ArrowDown size={15} /></a>
-            {content.profile.resume_url ? <a className="button button-text" href={content.profile.resume_url} target="_blank" rel="noreferrer">Download resume <ArrowUpRight size={15} /></a> : null}
-          </div>
-          <div className="hero-links">
-            {content.socialLinks.map((item) => <a href={item.url} target="_blank" rel="noreferrer" key={item.id}>{item.label.toLowerCase().includes("github") ? <Code2 size={16} /> : <BriefcaseBusiness size={16} />} {item.label} <ArrowUpRight size={12} /></a>)}
-            {!content.socialLinks.some((item) => item.label.toLowerCase().includes("github")) ? <span className="social-pending"><Code2 size={16} /> GitHub link can be added in the dashboard</span> : null}
-          </div>
-        </Reveal>
-        <a className="hero-scroll" href="#projects"><span><ArrowDown size={15} /></span> Scroll to explore</a>
-        <div className="hero-index">01 <i /> 06</div>
-      </section>
+      <main id="main-content">
+        <HeroSection
+          name={content.profile.name}
+          location={content.profile.location}
+          headline={content.profile.headline}
+          summary={content.profile.summary}
+          resumeUrl={content.profile.resume_url}
+          socialLinks={content.socialLinks}
+        />
 
-      <section className="content-section projects-section" id="projects">
-        <div className="container">
-          <Reveal className="section-headline">
-            <p className="eyebrow"><span className="eyebrow-line" />Selected work</p>
-            <div className="headline-row"><h2>Things I&apos;ve <span>built.</span></h2><p>Selected software products, engineering projects and experiments.</p></div>
-          </Reveal>
-          <ProjectExplorer projects={content.projects} />
-          <div className="section-footer-link"><Link href="/projects">Explore the project archive <ArrowUpRight size={15} /></Link></div>
-        </div>
-      </section>
+        <TechMarquee items={marqueeTech} />
 
-      <section className="content-section experience-section" id="experience">
-        <div className="container">
-          <Reveal className="section-headline">
-            <p className="eyebrow"><span className="eyebrow-line" />Experience</p>
-            <div className="headline-row"><h2>Learning by <span>building.</span></h2><p>Internships where I applied data science and computer vision to practical problems.</p></div>
-          </Reveal>
-          <div className="timeline">
-            {content.experience.map((item, index) => (
-              <Reveal className="timeline-item" delay={index * 0.08} key={item.id}>
-                <span className="timeline-marker" />
-                <div className="timeline-date">{formatRange(item.start_date, item.end_date)}</div>
-                <div className="timeline-body"><p className="timeline-kind">{item.employment_type ?? "Experience"}</p><h3>{item.position}</h3><p className="timeline-company">{item.logo_url ? <Image src={item.logo_url} width={24} height={24} unoptimized alt="" /> : null}{item.company}</p><p className="timeline-description">{item.description}</p>
-                  {item.responsibilities.length ? <ul>{item.responsibilities.map((responsibility) => <li key={responsibility}>{responsibility}</li>)}</ul> : null}
-                  <div className="tag-row">{item.technologies.map((technology) => <span key={technology}>{technology}</span>)}</div>
+        <section className="content-section projects-section" id="projects">
+          <div className="container">
+            <SectionHeading
+              eyebrow="Selected work"
+              title="Things I've"
+              accent="built."
+              description="Selected software products, engineering projects and experiments."
+              icon={<FolderKanban size={13} strokeWidth={1.5} />}
+            />
+            <ProjectExplorer projects={content.projects} />
+            <div className="section-footer-link">
+              <Link href="/projects" className="ui-link-underline">
+                <span>Explore the project archive</span>
+                <ArrowUpRight size={15} strokeWidth={1.5} aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        <section className="content-section experience-section" id="experience">
+          <div className="container">
+            <SectionHeading
+              eyebrow="Experience"
+              title="Learning by"
+              accent="building."
+              description="Internships where I applied data science and computer vision to practical problems."
+              icon={<BriefcaseBusiness size={13} strokeWidth={1.5} />}
+            />
+            <ExperienceTimeline items={content.experience} />
+          </div>
+        </section>
+
+        <section className="content-section skills-section" id="skills">
+          <div className="container">
+            <SectionHeading
+              eyebrow="Technical toolkit"
+              title="Tools I work"
+              accent="with."
+              description="A practical mix of machine learning, analytics, software and engineering tools."
+              icon={<Wrench size={13} strokeWidth={1.5} />}
+            />
+            <Stagger className="skills-bento">
+              {groups.map((group) => {
+                const groupSkills = content.skills.filter((skill) => skill.category === group);
+                const GroupIcon = getTechIcon(groupSkills[0]?.name || group);
+                return (
+                  <StaggerItem key={group}>
+                    <Card className="skill-group-card">
+                      <div className="skill-group-head">
+                        <IconBadge icon={GroupIcon} size={18} tone="accent" />
+                        <div>
+                          <h3>{group}</h3>
+                          <span>{groupSkills.length} tools</span>
+                        </div>
+                      </div>
+                      <div className="skill-pills">
+                        {groupSkills.map((skill) => (
+                          <TechChip key={skill.id} name={skill.name} />
+                        ))}
+                      </div>
+                    </Card>
+                  </StaggerItem>
+                );
+              })}
+            </Stagger>
+          </div>
+        </section>
+
+        <section className="content-section about-section" id="about">
+          <div className="container about-grid">
+            <div>
+              <SectionHeading
+                eyebrow="A little about me"
+                title="Curiosity is where the work"
+                accent="starts."
+                icon={<User size={13} strokeWidth={1.5} />}
+              />
+              <ParallaxLayer offset={18} className="stats-grid">
+                <AnimatedCounter
+                  value={Math.max(content.projects.length, 4)}
+                  suffix="+"
+                  label="Core projects"
+                />
+                <AnimatedCounter
+                  value={content.experience.length}
+                  label="Internships"
+                />
+                <AnimatedCounter
+                  value={content.skills.length}
+                  suffix="+"
+                  label="Technologies"
+                />
+                <AnimatedCounter
+                  value={content.education[0]?.passing_year ?? 2025}
+                  label="B.Tech Data Science"
+                />
+              </ParallaxLayer>
+            </div>
+
+            <Reveal className="about-copy" delay={0.08}>
+              <MarkdownContent content={content.profile.about} />
+              <p>
+                I enjoy working at the point where data, intelligent systems and useful software meet — and learning
+                through the process of making things work.
+              </p>
+
+              <div className="strengths-grid">
+                {strengths.map((item) => (
+                  <Card key={item.title} className="strength-card">
+                    <IconBadge icon={item.icon} size={17} tone="blue" />
+                    <div>
+                      <h3>{item.title}</h3>
+                      <p>{item.description}</p>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+
+              {content.education[0] ? (
+                <div className="education-card">
+                  <span className="education-kicker">
+                    <GraduationCap size={13} strokeWidth={1.5} aria-hidden="true" /> EDUCATION
+                  </span>
+                  <h3>
+                    {content.education[0].degree}
+                    {content.education[0].specialization ? ` · ${content.education[0].specialization}` : ""}
+                  </h3>
+                  <p>{content.education[0].institution}</p>
+                  <span className="education-year">{content.education[0].passing_year}</span>
                 </div>
-              </Reveal>
-            ))}
+              ) : null}
+
+              {content.certifications.length ? (
+                <div className="home-cert-note">
+                  <Award size={15} strokeWidth={1.5} aria-hidden="true" />
+                  <span>{content.certifications.length} verified certifications</span>
+                  <Link href="/about" className="ui-link-underline">
+                    View credentials
+                    <ArrowUpRight size={13} strokeWidth={1.5} aria-hidden="true" />
+                  </Link>
+                </div>
+              ) : null}
+            </Reveal>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="content-section skills-section" id="skills">
-        <div className="container">
-          <Reveal className="section-headline">
-            <p className="eyebrow"><span className="eyebrow-line" />Technical toolkit</p>
-            <div className="headline-row"><h2>Tools I work <span>with.</span></h2><p>A practical mix of machine learning, analytics, software and engineering tools.</p></div>
-          </Reveal>
-          <div className="skills-list">
-            {groups.map((group, index) => (
-              <Reveal className="skill-row" delay={index * 0.04} key={group}>
-                <span className="skill-number">0{index + 1}</span><h3>{group}</h3>
-                <div className="skill-pills">{content.skills.filter((skill) => skill.category === group).map((skill) => <span key={skill.id}>{skill.name}</span>)}</div>
+        <section className="resume-teaser-section content-section">
+          <div className="container">
+            <Card className="resume-teaser">
+              <Reveal>
+                <p className="eyebrow">
+                  <span className="eyebrow-line" aria-hidden="true" />
+                  <FileText size={13} strokeWidth={1.5} aria-hidden="true" />
+                  <span>Professional profile</span>
+                </p>
+                <h2>
+                  Experience and skills, <span>in one place.</span>
+                </h2>
+                <p>{content.resume.summary}</p>
               </Reveal>
-            ))}
+              <ButtonLink href="/resume" variant="primary" size="md" className="btn-arrow-slide">
+                <span>View interactive resume</span>
+                <ArrowUpRight size={15} strokeWidth={1.5} aria-hidden="true" />
+              </ButtonLink>
+            </Card>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="content-section about-section" id="about">
-        <div className="container about-grid">
-          <Reveal>
-            <p className="eyebrow"><span className="eyebrow-line" />A little about me</p>
-            <h2>Curiosity is where the work <span>starts.</span></h2>
-          </Reveal>
-          <Reveal className="about-copy" delay={0.08}>
-            <MarkdownContent content={content.profile.about} />
-            <p>I enjoy working at the point where data, intelligent systems and useful software meet — and learning through the process of making things work.</p>
-            <div className="education-card"><span className="education-kicker">EDUCATION</span><h3>{content.education[0]?.degree} {content.education[0]?.specialization ? `· ${content.education[0].specialization}` : ""}</h3><p>{content.education[0]?.institution}</p><span className="education-year">{content.education[0]?.passing_year}</span></div>
-          </Reveal>
-        </div>
-      </section>
+        <section className="contact-section" id="contact">
+          <div className="container contact-grid">
+            <Reveal>
+              <SectionHeading
+                eyebrow="Contact"
+                title="Let's build something"
+                accent="meaningful."
+                icon={<Sparkles size={13} strokeWidth={1.5} />}
+              />
+              <p className="contact-intro">
+                Have an interesting problem, internship, or engineering role in mind? I&apos;d be glad to hear about it.
+              </p>
 
-      <section className="resume-teaser-section content-section">
-        <div className="container resume-teaser">
-          <Reveal><p className="eyebrow"><span className="eyebrow-line" />Professional profile</p><h2>Experience and skills, <span>in one place.</span></h2><p>{content.resume.summary}</p></Reveal>
-          <Link className="button button-primary" href="/resume">View interactive resume <ArrowUpRight size={15} /></Link>
-        </div>
-      </section>
+              <div className="contact-cards">
+                {content.profile.email ? (
+                  <a href={`mailto:${content.profile.email}`} className="contact-method-card">
+                    <IconBadge icon={Mail} size={17} tone="accent" />
+                    <div>
+                      <span>Email</span>
+                      <strong>{content.profile.email}</strong>
+                    </div>
+                    <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
+                  </a>
+                ) : null}
 
-      <section className="contact-section" id="contact">
-        <div className="container contact-grid">
-          <Reveal>
-            <p className="eyebrow"><span className="eyebrow-line" />Contact</p>
-            <h2>Let&apos;s build something <span>meaningful.</span></h2>
-            <p className="contact-intro">Have an interesting problem or a project in mind? I&apos;d be glad to hear about it.</p>
-            <div className="contact-details"><a href={`mailto:${content.profile.email}`}>{content.profile.email} <ArrowUpRight size={14} /></a>{content.socialLinks.slice(0, 3).map((item) => <a href={item.url} target="_blank" rel="noreferrer" key={item.id}>{item.label} <ArrowUpRight size={14} /></a>)}<span><MapPin size={14} />{content.profile.location}</span></div>
-          </Reveal>
-          <Reveal delay={0.1}><ContactForm configured={isSupabaseConfigured()} email={content.profile.email} /></Reveal>
-        </div>
-      </section>
+                {content.socialLinks.slice(0, 3).map((item) => (
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    key={item.id}
+                    className="contact-method-card"
+                  >
+                    <IconBadge
+                      icon={item.label.toLowerCase().includes("github") ? Code2 : BriefcaseBusiness}
+                      size={17}
+                      tone="blue"
+                    />
+                    <div>
+                      <span>{item.label}</span>
+                      <strong>Connect on {item.label}</strong>
+                    </div>
+                    <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
+                  </a>
+                ))}
 
-      <footer className="site-footer container"><a className="footer-monogram" href="#home">M<span>.</span></a><p>Thoughtfully built by {content.profile.name}.</p><a href="#home">Back to top ↑</a><span>© 2026</span></footer>
-    </main>
+                {content.profile.location ? (
+                  <div className="contact-method-card">
+                    <IconBadge icon={MapPin} size={17} tone="neutral" />
+                    <div>
+                      <span>Location</span>
+                      <strong>{content.profile.location}</strong>
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            </Reveal>
+
+            <Reveal delay={0.1}>
+              <Card className="contact-form-card">
+                <ContactForm configured={isSupabaseConfigured()} email={content.profile.email} />
+              </Card>
+            </Reveal>
+          </div>
+        </section>
+      </main>
+
+      <SiteFooter
+        name={content.profile.name}
+        email={content.profile.email}
+        socialLinks={content.socialLinks}
+      />
+    </div>
   );
-}
-
-function formatRange(start: string | null, end: string | null) {
-  const formatter = new Intl.DateTimeFormat("en", { month: "short", year: "numeric", timeZone: "UTC" });
-  if (!start && !end) return "";
-  const from = start ? formatter.format(new Date(`${start.slice(0, 10)}T00:00:00Z`)) : "";
-  const to = end ? formatter.format(new Date(`${end.slice(0, 10)}T00:00:00Z`)) : "Present";
-  return `${from} — ${to}`;
 }

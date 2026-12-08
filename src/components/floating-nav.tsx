@@ -1,75 +1,181 @@
 "use client";
 
-import { Menu, Moon, Sun, X } from "lucide-react";
+import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion";
+import {
+  BriefcaseBusiness,
+  FolderKanban,
+  Home,
+  Mail,
+  Menu,
+  Moon,
+  Sun,
+  User,
+  Wrench,
+  X,
+} from "lucide-react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { ScrollProgress } from "@/components/motion/scroll-progress";
+import { DURATION, EASE_OUT } from "@/lib/motion";
 
 const links = [
-  { label: "Home", id: "home" },
-  { label: "Projects", id: "projects" },
-  { label: "Experience", id: "experience" },
-  { label: "Skills", id: "skills" },
-  { label: "About", id: "about" },
-  { label: "Contact", id: "contact" },
+  { label: "Home", id: "home", route: "/", icon: Home },
+  { label: "Projects", id: "projects", route: "/projects", icon: FolderKanban },
+  { label: "Experience", id: "experience", route: "/experience", icon: BriefcaseBusiness },
+  { label: "Skills", id: "skills", route: "/skills", icon: Wrench },
+  { label: "About", id: "about", route: "/about", icon: User },
+  { label: "Contact", id: "contact", route: "/contact", icon: Mail },
 ];
 
 export function FloatingNav() {
   const pathname = usePathname();
-  const [active, setActive] = useState("home");
-  const [light, setLight] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const [scrollActive, setScrollActive] = useState("home");
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [open, setOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const { scrollY } = useScroll();
+
+  const active =
+    pathname === "/"
+      ? scrollActive
+      : links.find((item) => item.route !== "/" && pathname.startsWith(item.route))?.id ?? "";
+
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    const previous = scrollY.getPrevious() ?? 0;
+    if (open || latest < 80) {
+      setHidden(false);
+      return;
+    }
+    if (latest > previous + 8) setHidden(true);
+    else if (latest < previous - 8) setHidden(false);
+  });
 
   useEffect(() => {
+    if (pathname !== "/") return;
     const sections = links.map(({ id }) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
     if (!sections.length) return;
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible) setActive(visible.target.id);
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible) setScrollActive(visible.target.id);
       },
-      { rootMargin: "-25% 0px -60% 0px", threshold: [0, 0.2, 0.5, 0.8] },
+      { rootMargin: "-22% 0px -60% 0px", threshold: [0, 0.2, 0.5, 0.8] },
     );
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
   }, [pathname]);
 
-  function toggleTheme() {
-    const next = !light;
-    setLight(next);
-    document.documentElement.dataset.theme = next ? "light" : "dark";
-    localStorage.setItem("portfolio-theme", next ? "light" : "dark");
-  }
-
   useEffect(() => {
-    const frame = window.requestAnimationFrame(() => {
-      if (localStorage.getItem("portfolio-theme") === "light") {
-        document.documentElement.dataset.theme = "light";
-        setLight(true);
-      }
-    });
-    return () => window.cancelAnimationFrame(frame);
+    const media = window.matchMedia("(prefers-color-scheme: light)");
+    const resolveTheme = () => {
+      const saved = localStorage.getItem("portfolio-theme");
+      const resolved: "dark" | "light" =
+        saved === "light" || saved === "dark" ? saved : media.matches ? "light" : "dark";
+      document.documentElement.dataset.theme = resolved;
+      setTheme(resolved);
+    };
+    const frame = window.requestAnimationFrame(resolveTheme);
+    const onSystemChange = () => {
+      if (!localStorage.getItem("portfolio-theme")) resolveTheme();
+    };
+    media.addEventListener("change", onSystemChange);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      media.removeEventListener("change", onSystemChange);
+    };
   }, []);
 
-  const target = (id: string) => pathname === "/" ? `#${id}` : `/#${id}`;
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  function toggleTheme() {
+    const next: "dark" | "light" = theme === "light" ? "dark" : "light";
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem("portfolio-theme", next);
+  }
+
+  const target = (item: (typeof links)[number]) => (pathname === "/" ? `#${item.id}` : item.route);
 
   return (
-    <header className="nav-wrap">
-      <nav className="floating-nav" aria-label="Main navigation">
-        <div className={`nav-links ${open ? "nav-links-open" : ""}`}>
-          {links.map(({ label, id }) => (
-            <a key={id} href={target(id)} className={active === id && pathname === "/" ? "nav-active" : ""} onClick={() => setOpen(false)}>
-              {label}
-            </a>
-          ))}
-        </div>
-        <span className="nav-divider" />
-        <button className="theme-toggle" aria-label={`Switch to ${light ? "dark" : "light"} theme`} onClick={toggleTheme}>
-          {light ? <Moon size={19} /> : <Sun size={19} />}
-        </button>
-        <button className="mobile-menu-toggle" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? <X size={20} /> : <Menu size={20} />}
-        </button>
-      </nav>
-    </header>
+    <>
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
+      <ScrollProgress />
+      <motion.header
+        className="nav-wrap"
+        initial={false}
+        animate={reduceMotion ? undefined : { y: hidden ? -92 : 0, opacity: hidden ? 0 : 1 }}
+        transition={{ duration: DURATION.fast, ease: EASE_OUT }}
+        onFocusCapture={() => setHidden(false)}
+      >
+        <nav className="floating-nav" aria-label="Main navigation">
+          <Link href="/" className="nav-brand" aria-label="Monish Tembhurne home">
+            M<span>.</span>
+          </Link>
+          <div className={`nav-links ${open ? "nav-links-open" : ""}`}>
+            {links.map((item) => {
+              const Icon = item.icon;
+              const isActive = active === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={target(item)}
+                  className={isActive ? "nav-active" : ""}
+                  aria-current={isActive ? "page" : undefined}
+                  onClick={() => setOpen(false)}
+                >
+                  {isActive && !reduceMotion ? (
+                    <motion.span
+                      layoutId="nav-active-pill"
+                      className="nav-active-pill"
+                      transition={{ duration: DURATION.fast, ease: EASE_OUT }}
+                    />
+                  ) : null}
+                  <Icon size={14} strokeWidth={1.5} aria-hidden="true" />
+                  <span>{item.label}</span>
+                </a>
+              );
+            })}
+          </div>
+          <span className="nav-divider" aria-hidden="true" />
+          <button
+            type="button"
+            className="theme-toggle"
+            aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
+            onClick={toggleTheme}
+          >
+            {theme === "light" ? (
+              <Moon size={18} strokeWidth={1.5} aria-hidden="true" />
+            ) : (
+              <Sun size={18} strokeWidth={1.5} aria-hidden="true" />
+            )}
+          </button>
+          <button
+            type="button"
+            className="mobile-menu-toggle"
+            aria-label={open ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={open}
+            onClick={() => setOpen((prev) => !prev)}
+          >
+            {open ? (
+              <X size={20} strokeWidth={1.5} aria-hidden="true" />
+            ) : (
+              <Menu size={20} strokeWidth={1.5} aria-hidden="true" />
+            )}
+          </button>
+        </nav>
+      </motion.header>
+    </>
   );
 }
