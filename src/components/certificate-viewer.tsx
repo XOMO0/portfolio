@@ -2,6 +2,7 @@
 
 import { Download, ExternalLink, Eye, FileText, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 export type PreviewableCertificate = {
   title: string;
@@ -30,9 +31,9 @@ export function CertificatePreviewModal({
     };
   }, [item, onClose]);
 
-  if (!item) return null;
+  if (!item || typeof document === "undefined") return null;
 
-  return (
+  return createPortal(
     <div
       className="cert-modal-backdrop"
       role="dialog"
@@ -75,13 +76,14 @@ export function CertificatePreviewModal({
         </header>
         <div className="cert-modal-body">
           <iframe
-            src={`${item.file}#view=FitH`}
+            src={item.file}
             title={item.title}
             className="cert-modal-frame"
           />
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -130,3 +132,4 @@ export function CertificateDocLinks({
     </div>
   );
 }
+

@@ -23,7 +23,7 @@ export function EducationCard({
     <Card className={`education-card ${className}`.trim()}>
       <div className="education-card-head">
         {item.logo ? (
-          <div className="edu-college-logo">
+          <span className="edu-college-logo">
             <Image
               src={item.logo.src}
               width={item.logo.width}
@@ -32,11 +32,11 @@ export function EducationCard({
               unoptimized={item.logo.src.endsWith(".svg")}
               alt={item.logo.alt}
             />
-          </div>
+          </span>
         ) : (
           <IconBadge icon={GraduationCap} size={17} tone="accent" />
         )}
-        <div>
+        <div className="education-card-head-body">
           <Heading>
             {item.degree}
             {item.specialization ? ` · ${item.specialization}` : ""}

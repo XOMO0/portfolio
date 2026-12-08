@@ -69,52 +69,53 @@ export function CertificatesByLocation({ certifications }: { certifications: Cer
             <div className="cert-badge-grid">
               {group.items.map((cert) => (
                 <Card key={cert.id} className="cert-compact-card cert-credential-card">
-                  <div className="cert-credential-info">
-                    <div className="cert-credential-top">
-                      <strong>{cert.title}</strong>
-                      {cert.kind ? <Badge variant="accent">{cert.kind}</Badge> : null}
-                    </div>
+                  <div className="cert-credential-head">
+                    <strong>{cert.title}</strong>
+                    {cert.kind ? <Badge variant="accent">{cert.kind}</Badge> : null}
+                  </div>
+
+                  <div className="cert-credential-foot">
                     <span className="cert-credential-meta">
                       {[cert.issuer, cert.year].filter(Boolean).join(" · ")}
                     </span>
-                  </div>
 
-                  {cert.certificate ? (
-                    <div className="cert-credential-actions">
-                      <button
-                        type="button"
-                        className="cert-btn cert-btn-ghost"
-                        onClick={() =>
-                          setActive({
-                            title: cert.title,
-                            subtitle: [cert.issuer, cert.location, cert.year].filter(Boolean).join(" · "),
-                            file: cert.certificate!,
-                          })
-                        }
-                      >
-                        <Eye size={13} strokeWidth={1.5} aria-hidden="true" />
-                        <span>View</span>
-                      </button>
+                    {cert.certificate ? (
+                      <div className="cert-credential-actions">
+                        <button
+                          type="button"
+                          className="cert-btn cert-btn-ghost"
+                          onClick={() =>
+                            setActive({
+                              title: cert.title,
+                              subtitle: [cert.issuer, cert.location, cert.year].filter(Boolean).join(" · "),
+                              file: cert.certificate!,
+                            })
+                          }
+                        >
+                          <Eye size={13} strokeWidth={1.5} aria-hidden="true" />
+                          <span>View</span>
+                        </button>
+                        <a
+                          href={cert.certificate}
+                          download
+                          className="cert-btn cert-btn-primary"
+                          aria-label={`Download ${cert.title}`}
+                        >
+                          <Download size={13} strokeWidth={1.5} aria-hidden="true" />
+                          <span>Download</span>
+                        </a>
+                      </div>
+                    ) : cert.link ? (
                       <a
-                        href={cert.certificate}
-                        download
-                        className="cert-btn cert-btn-primary"
-                        aria-label={`Download ${cert.title}`}
+                        href={cert.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="cert-btn cert-btn-ghost"
                       >
-                        <Download size={13} strokeWidth={1.5} aria-hidden="true" />
-                        <span>Download</span>
+                        Verify
                       </a>
-                    </div>
-                  ) : cert.link ? (
-                    <a
-                      href={cert.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="cert-btn cert-btn-ghost"
-                    >
-                      Verify
-                    </a>
-                  ) : null}
+                    ) : null}
+                  </div>
                 </Card>
               ))}
             </div>
@@ -126,3 +127,4 @@ export function CertificatesByLocation({ certifications }: { certifications: Cer
     </div>
   );
 }
+
