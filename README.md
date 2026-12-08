@@ -1,91 +1,184 @@
-# Monish Tembhurne — Portfolio & CMS
+# Monish Tembhurne — Developer Portfolio
 
-A developer portfolio and administrative CMS built with Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4, Framer Motion, Lucide React, and Supabase (PostgreSQL + Row Level Security + private Storage).
+A static, file-based developer portfolio built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS 4**, **Framer Motion**, and **Lucide React**.
 
-The public site falls back cleanly to CV-backed local data in `src/lib/content.ts` when Supabase environment variables are not configured.
+There is **no database, no login, and no admin panel**. All profile details, experience, education, skills, certifications, and project case studies live directly in `/content` as version-controlled JSON and Markdown files, validated with Zod and compiled at build time into static HTML.
+
+---
 
 ## Features
 
-- **Design & Motion System**: Dark-first palette with system-aware light/dark toggle, `Space Grotesk` + `Plus Jakarta Sans` + `JetBrains Mono` typography via `next/font/google`, centralized Lucide icon mapping (`src/lib/tech-icons.tsx`), reusable UI kit (`src/components/ui/`), and a shared Framer Motion library (`src/lib/motion.ts`) respecting `prefers-reduced-motion`.
-- **Public Portfolio**: Masked hero headline with rotating roles, tech marquee, ISR-cached project explorer with URL-synced filters (`?q=&category=&tech=`), case study pages (`Problem / Approach / Architecture / Result`) with keyboard/swipe lightbox gallery, interactive SVG architecture maps, step-by-step walkthroughs, YouTube/Vimeo allow-listed embeds, animated experience timeline, skills bento grid, printable/downloadable `/resume`, and a rate-limited contact form.
-- **Security Hardening**:
-  - RLS enabled on all 15 tables; drafts, `contact_messages`, and `resume_versions` are inaccessible to anonymous callers; only rows in `admin_users` can write.
-  - Private storage buckets (`portfolio-media`, `portfolio-documents`) served via server-side authorization checks and 60-second signed URLs on `/credentials/[...path]` and `/resume/download`.
-  - Server-side magic-byte, MIME, extension, and size validation plus lossless EXIF/XMP/metadata stripping for JPEG, PNG, and WebP uploads (`src/lib/upload-validation.ts`).
-  - Contact form server-side length caps, honeypot, and hashed IP/fingerprint + per-email rate limiting.
-  - Raw HTML disabled (`skipHtml`) and unsafe URL schemes (`javascript:`, `data:`, `vbscript:`) blocked in Markdown rendering; CSP, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, and `Permissions-Policy` headers configured in `next.config.ts`.
-- **Admin CMS (`/admin`)**: Dashboard with unread message & draft counts, autosave + unsaved-changes guard + split Markdown preview in project editor, drag-and-drop & bulk caption media manager, soft-delete/restore for projects, and inbox status tabs with keyboard shortcuts (`j`/`k`/`r`) and CSV export.
+- **100% Static & Database-Free**: Content loads from `/content` at build time using Node.js `fs` and Zod schemas (`src/lib/content-schema.ts`). Zero external DB latency or paused free-tier databases.
+- **Recruiter-First Information Architecture**:
+  - Clean 5-section home overview: **Hero** (`#home`), **Selected Work** (`#work`), **Experience & Internships** (`#experience`), **Education & Skills** (`#education`), and **Contact** (`#contact`).
+  - Dedicated pages for `/projects` (category & technology URL-synced filtering), `/projects/[slug]` (structured case study, interactive architecture diagram, walkthrough, video embed), `/experience`, `/skills`, `/about`, `/contact`, and `/resume` (`@media print` A4/Letter formatting + `/resume/download` route).
+- **Build-Time Asset & Schema Verification**: `npm run check:content` validates every `/content` file against Zod schemas and confirms every referenced image or PDF exists under `/public`.
+- **Dark-First + System Light Theme**: Refined CSS design token system with a zero-flash theme script (`beforeInteractive`) and accessible theme switcher.
+- **Accessible & Reduced-Motion Safe**: Respects `prefers-reduced-motion`, uses `useHydratedReducedMotion` + `<MotionConfig reducedMotion="user">`, keyboard-accessible dialogs/tabs/skip-link, and semantic headings.
+- **Contact Form via Resend (Optional)**: Server Action validates input with Zod, enforces a honeypot field, submission timing check (`>= 2s`), and hashed-IP in-memory rate limiting (`30s` cooldown / `5` requests per hour), then sends email via Resend REST API—with a clean `mailto:` fallback when Resend environment variables are not configured.
+- **Security Headers & SEO**: CSP, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, dynamic Open Graph images (`/opengraph-image`, `/projects/[slug]/opengraph-image`), `Person` JSON-LD, `/robots.txt`, and `/sitemap.xml`.
+
+---
 
 ## Quick Start
 
-Requirements: **Node.js 20.9+** and npm.
+### Prerequisites
+- **Node.js 20+** and **npm**
 
+### Local Development
 ```bash
 npm install
 npm run dev
 ```
+Open [http://localhost:3000](http://localhost:3000). Everything runs immediately without any `.env` file or database setup.
 
-Open <http://localhost:3000>. Without `.env.local`, the public portfolio runs using local fallback content.
+---
 
 ## Scripts
 
-| Script | Purpose |
+| Command | Description |
 | --- | --- |
-| `npm run dev` | Start Next.js development server |
-| `npm run build` | Build production bundle |
-| `npm run start` | Start production server |
-| `npm run lint` | Run ESLint |
-| `npx tsc --noEmit` | Run TypeScript typecheck |
-| `npm test` | Run Node.js test suite via `tsx` (`tests/*.test.ts`) |
+| `npm run dev` | Starts the Next.js development server. |
+| `npm run check:content` | Validates all `/content/*.json` and `/content/projects/*.md` files with Zod and verifies referenced assets in `/public`. |
+| `npm run build` | Runs `npm run check:content` followed by `next build` to generate the production static bundle. |
+| `npm run start` | Serves the production build locally. |
+| `npm run lint` | Runs ESLint across `src/`, `tests/`, and `scripts/` (ignoring `_archive_supabase/`). |
+| `npm test` | Runs Node's test runner via `tsx --test tests/*.test.ts`. |
 
-## Supabase Setup
+---
 
-1. Create a Supabase project.
-2. Copy `.env.example` to `.env.local` and fill in:
-   - `NEXT_PUBLIC_SUPABASE_URL` (required, public)
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` (required, public)
-   - `NEXT_PUBLIC_SITE_URL` (required in production, public)
-   - `SUPABASE_SERVICE_ROLE_KEY` (required for signed URLs on private `/credentials` and `/resume/download`, **server-only — never add `NEXT_PUBLIC_`**)
-   - `CONTACT_RATE_LIMIT_SALT` (optional, **server-only**)
-3. In the Supabase SQL Editor, run the migrations **in exact order**:
-   1. [`supabase/migrations/202612070001_portfolio.sql`](supabase/migrations/202612070001_portfolio.sql)
-   2. [`supabase/migrations/202612070002_additional_portfolio_features.sql`](supabase/migrations/202612070002_additional_portfolio_features.sql)
-   3. [`supabase/migrations/202612090003_security_hardening.sql`](supabase/migrations/202612090003_security_hardening.sql)
-   - Optional standalone seed script: [`supabase/seed.sql`](supabase/seed.sql) (idempotent).
-4. In **Storage**, confirm both `portfolio-media` and `portfolio-documents` buckets exist and are **Private** (`public = false`).
-5. In **Authentication > Providers / Settings**:
-   - **Disable public sign-ups**.
-   - Create your administrator user manually (email + strong password).
-   - **Enable MFA** (TOTP) on your admin account in Supabase Auth / User settings.
-6. Copy that user's UUID from **Authentication > Users** and insert it into `public.admin_users`:
+## Content Structure (`/content`)
 
-   ```sql
-   insert into public.admin_users (user_id)
-   values ('PASTE-YOUR-AUTH-USER-UUID-HERE');
+```text
+content/
+  profile.json          # Name, headline, shortBio, about, location, email, socialLinks, resume config, photo
+  experience.json       # Internships and work roles (ordered newest first)
+  education.json        # Degrees, institution, years, optional highlights/certificate PDF
+  certifications.json   # Certifications and optional verification URLs / PDFs
+  skills.json           # Categorized technical skills
+  projects/
+    dashe-pos.md        # Project case studies in YAML frontmatter + Markdown
+    face-recognition.md
+    machine-learning.md
+    power-bi-analytics.md
+```
+
+### Sample Project File (`content/projects/example-project.md`)
+
+```markdown
+---
+title: "Real-Time Defect Detector"
+category: "Computer Vision"
+summary: "Automated camera inspection pipeline that flags PCB defects at line speed."
+outcome: "Reduced manual visual inspection load on test batches using YOLOv8 inference."
+role: "ML Engineer"
+status: "published"
+featured: true
+order: 5
+timeline: "2026"
+tech:
+  - "Python"
+  - "OpenCV"
+  - "FastAPI"
+links:
+  live: null
+  source: "https://github.com/username/repo"
+  video: null
+cover:
+  src: "/images/projects/defect-detector-cover.png"
+  width: 1200
+  height: 750
+  alt: "Defect detector inference view"
+gallery: []
+architecture: null
+walkthrough: null
+---
+
+## Overview
+
+Context on why the system exists and who uses it.
+
+## Problem
+
+Constraints, accuracy targets, or bottlenecks solved.
+
+## What I Built
+
+Concrete components, models, APIs, and UI delivered.
+
+## Architecture
+
+Data flow from camera capture to inference and alert storage.
+
+## Result & What's Next
+
+Outcomes, limitations, and planned improvements.
+```
+
+---
+
+## How to Update My Portfolio
+
+1. **Edit content files**: Update JSON files in `content/` or edit/add a Markdown file in `content/projects/<slug>.md`.
+2. **Add images or PDFs**: Put images under `public/images/...` (e.g. `public/images/projects/<slug>.png`) or PDFs under `public/resume/` and reference them with paths starting with `/` (for example `/images/projects/<slug>.png`).
+3. **Validate locally**:
+   ```bash
+   npm run check:content
+   npm test
+   npm run build
    ```
+4. **Commit and push**:
+   ```bash
+   git add content public
+   git commit -m "content: update projects and profile"
+   git push
+   ```
+5. **Automatic deployment**: Vercel automatically builds and deploys the updated portfolio whenever commits reach your main branch.
 
-7. Visit `/admin/login` to sign in.
+---
 
-## Vercel Deployment
+## Environment Variables & Contact Form
 
-1. Push the repository to GitHub and import it into Vercel.
-2. Add all environment variables from `.env.example` in Vercel **Project Settings > Environment Variables** (`SUPABASE_SERVICE_ROLE_KEY` and `CONTACT_RATE_LIMIT_SALT` as server-side secrets, never `NEXT_PUBLIC_`).
-3. Set `NEXT_PUBLIC_SITE_URL` to your production origin (e.g. `https://monishtembhurne.vercel.app`).
-4. Deploy. Ensure all three Supabase migrations have been applied in Supabase SQL Editor.
+Copy `.env.example` to `.env.local` if you want to enable live email delivery from `/contact`:
 
-## Security Notes
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Recommended in production | Canonical base URL for Open Graph, canonical links, `sitemap.xml`, and `robots.txt`. |
+| `RESEND_API_KEY` | Optional | Resend API key for sending contact form submissions. |
+| `CONTACT_TO_EMAIL` | Optional | Destination inbox for contact messages. |
+| `CONTACT_FROM_EMAIL` | Optional | Verified sender address in Resend (e.g. `"Portfolio Contact <onboarding@resend.dev>"`). |
+| `CONTACT_RATE_LIMIT_SALT` | Optional | Optional server-side salt string. |
 
-- `SUPABASE_SERVICE_ROLE_KEY` is only ever read inside `createServiceSupabase()` in `src/lib/supabase/server.ts` after server-side authorization checks.
-- Public pages use ISR (`revalidate = 3600`) with a cookie-less anon client (`createAnonSupabase()`) and are invalidated immediately on admin publish/edit/unpublish via `revalidateTag(..., { expire: 0 })` and `revalidatePath(...)`.
-- Private PDF credentials and uploaded resumes are never directly readable by `anon` from `storage.objects`; Next.js verifies authorization and redirects to a 60-second signed URL with `Cache-Control: private, no-store`.
+> [!NOTE]
+> When Resend variables are omitted, the portfolio runs without errors and directs visitors to email you via the clickable `mailto:` link.
+
+### Spam & Rate-Limiting Note
+
+Because there is no database, `src/lib/rate-limit.ts` uses an **in-memory per-instance rate limiter** (`30s` cooldown and `5` submissions/hour per SHA-256 hashed IP) combined with a honeypot field and a `>= 2s` form-timing check. On serverless platforms (like Vercel), cold starts or scaled instances reset in-memory buckets. If you ever need persistent cross-instance bot protection, add **Cloudflare Turnstile** (or Upstash Redis) to `src/app/contact-actions.ts`.
+
+---
+
+## Deploying to Vercel
+
+1. Push the repository to GitHub.
+2. Import the project in **Vercel** (`Framework Preset: Next.js`, default Build Command `npm run build`).
+3. *(Optional)* Add `NEXT_PUBLIC_SITE_URL`, `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, and `CONTACT_FROM_EMAIL` in **Project Settings -> Environment Variables**.
+4. Deploy.
+5. *(Optional)* Attach a custom domain under **Project Settings -> Domains** and update `NEXT_PUBLIC_SITE_URL` to match your domain.
+
+---
 
 ## Troubleshooting
 
-| Issue | Likely Cause & Fix |
-| --- | --- |
-| Site shows local CV data instead of DB | `NEXT_PUBLIC_SUPABASE_URL` or `NEXT_PUBLIC_SUPABASE_ANON_KEY` missing, or migrations not applied. Check `.env.local` / Vercel env vars. |
-| `/admin/login` redirect loop or unauthorized | User UUID is missing from `public.admin_users`, or cookies are blocked. Insert UUID into `admin_users` and verify `proxy.ts` is active. |
-| Images or credentials return 404 / 503 | Missing `SUPABASE_SERVICE_ROLE_KEY` for private signed URLs, or project is still `draft` / soft-deleted (`deleted_at` is set). |
-| Contact form rate-limit error | Exceeded 3 msgs/hr per email (1/min) or 5 msgs/hr per hashed IP (1/30s). Wait briefly before retrying. |
-| Draft or deleted project visible publicly | Ensure `202612090003_security_hardening.sql` is applied and `revalidatePublicPortfolio` ran on status change. |
-| TypeScript / build errors after Next upgrade | Run `npx next typegen`, `npx tsc --noEmit`, and `npm run lint`; ensure `revalidateTag` uses the two-argument Next 16 signature. |
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Contact form shows "Direct email delivery is not configured yet"** | `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, or `CONTACT_FROM_EMAIL` is unset or empty. | Add all three variables in Vercel / `.env.local` and ensure `CONTACT_FROM_EMAIL` is a verified Resend sender. |
+| **Image or resume PDF does not show** | Wrong path or missing file in `public/`. | Ensure the path starts with `/` (e.g. `/images/me.jpg`), exists at `public/images/me.jpg`, and passes `npm run check:content`. |
+| **`npm run build` fails on content validation** | Invalid frontmatter/JSON field, broken local asset path, or invalid `https://` / video URL. | Read the exact Zod error message from `npm run check:content`, fix the referenced JSON or Markdown field, and re-run. |
+| **Changes committed aren't visible live** | Pushed to a non-production branch or build failed on Vercel. | Check Vercel **Deployments** logs, confirm you pushed to the production branch, and clear browser cache if needed. |
+
+---
+
+## Archive Notice
+
+The previous Supabase schema, migrations, authentication utilities, and admin CMS components are preserved for reference in `_archive_supabase/` (excluded from TypeScript compilation, ESLint, and Next.js bundling).

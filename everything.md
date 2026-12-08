@@ -1,104 +1,38 @@
-# MonishPortflio — Complete Technical Documentation
+# Everything — Architecture & Technical Reference
 
-This document describes the architecture, security model, caching strategy, design system, and verification setup of **MonishPortflio**.
+This document summarizes the architecture of `MonishPortflio` after migrating from the Supabase CMS to a purely static, file-based Next.js App Router portfolio.
 
----
+## Stack
 
-## 1. Stack & Overview
+- **Framework**: Next.js `16.5.0` (App Router, `force-static` pages + `generateStaticParams` for project slugs)
+- **UI**: React `19.3.1`, TypeScript `5`, Tailwind CSS `4` (`@tailwindcss/turbopack`), Lucide React (`strokeWidth={1.5}`), Framer Motion (`15.0.1`)
+- **Validation & Content**: `zod` (`4.6.7`), zero-dependency YAML frontmatter parser (`src/lib/frontmatter.ts`), `react-markdown` + `remark-gfm`
+- **Email Delivery (Optional)**: Resend HTTP API via `fetch` in `src/app/contact-actions.ts`
 
-- **Framework**: Next.js 16 App Router (`16.5.0`), React `19.3.1`, TypeScript `5+`
-- **Styling & UI**: Tailwind CSS `4.3.3` (`@tailwindcss/turbopack`), CSS variables design tokens, `next/font/google` (`Space Grotesk`, `Plus Jakarta Sans`, `JetBrains Mono`)
-- **Motion & Icons**: Framer Motion `15.0.1`, Lucide React `1.88.0` (`strokeWidth={1.5}`)
-- **Validation**: Zod `4.6.7`, custom binary upload sanitization (`src/lib/upload-validation.ts`), strict URL/video parsing (`src/lib/video.ts`, `src/lib/url-safety.ts`)
-- **Backend**: Supabase (`@supabase/supabase-js`, `@supabase/ssr`) with PostgreSQL, Row Level Security (RLS), RPC functions, and private Storage buckets
-- **Testing**: Node.js built-in test runner via `tsx` (`tests/*.test.ts`)
+## Directory Map
 
----
+- `content/` — Single source of truth (`profile.json`, `experience.json`, `education.json`, `certifications.json`, `skills.json`, `projects/*.md`)
+- `public/` — Static assets referenced by `/content` paths (verified at build time by `scripts/check-content-images.ts`)
+- `src/lib/` — Zod schemas (`content-schema.ts`), loader (`content.ts`), frontmatter parser (`frontmatter.ts`), contact validation & rate-limit (`contact-validation.ts`, `rate-limit.ts`), motion helpers (`motion.ts`, `use-reduced-motion.ts`), URL/video validators (`url-safety.ts`, `video.ts`), icon mapper (`tech-icons.tsx`)
+- `src/components/` — Public portfolio sections, filterable project explorer, interactive SVG architecture diagram, step walkthrough, printable resume controls, contact form, motion primitives, UI primitives (`src/components/ui/`)
+- `src/app/` — Public routes (`/`, `/projects`, `/projects/[slug]`, `/about`, `/experience`, `/skills`, `/contact`, `/resume`, `/resume/download`, `/robots.txt`, `/sitemap.xml`, `/opengraph-image`, `/projects/[slug]/opengraph-image`)
+- `tests/` — Unit tests (`content-validation.test.ts`, `contact-validation.test.ts`, `url-and-video.test.ts`, `feature-validation.test.ts`)
+- `_archive_supabase/` — Archived Supabase migrations, proxy middleware, auth helpers, upload validators, `/admin` routes, `/credentials` route, and admin components (excluded in `tsconfig.json` and `eslint.config.mjs`)
 
-## 2. Directory Structure
+## Content Pipeline
 
-```text
-MonishPortflio/
-├── next.config.ts               # CSP + security headers, next/image localPatterns & remotePatterns
-├── .env.example                 # Required/optional public & server-only environment variables
-├── supabase/
-│   ├── migrations/
-│   │   ├── 202612070001_portfolio.sql
-│   │   ├── 202612070002_additional_portfolio_features.sql
-│   │   └── 202612090003_security_hardening.sql
-│   └── seed.sql                 # Standalone idempotent seed data
-├── src/
-│   ├── proxy.ts                 # Next.js 16 session refresh proxy
-│   ├── app/
-│   │   ├── layout.tsx           # Fonts, theme-init script, viewport, root metadata
-│   │   ├── opengraph-image.tsx  # Dynamic site OG image
-│   │   ├── page.tsx             # ISR homepage + Person JSON-LD structured data
-│   │   ├── template.tsx         # Smooth reduced-motion-safe page transitions
-│   │   ├── contact-actions.ts   # Contact validation + SHA-256 IP/fingerprint rate limit
-│   │   ├── projects/            # ISR project archive + [slug] case study + dynamic OG image
-│   │   ├── about/ experience/ skills/ contact/ resume/
-│   │   ├── credentials/[...path]/route.ts  # Auth-checked 60s signed URL redirect
-│   │   ├── media/[...path]/route.ts        # Auth-checked media proxy (published vs draft)
-│   │   ├── resume/download/route.ts        # Auth-checked 60s signed URL redirect
-│   │   └── admin/               # Protected CMS routes, actions, mutations, CSV export
-│   ├── components/
-│   │   ├── ui/                  # Button, Badge, Tag, Card, IconBadge, SectionHeading, Divider
-│   │   ├── motion/              # Stagger, ParallaxLayer, Magnetic, TiltCard, ScrollProgress, AnimatedText
-│   │   ├── floating-nav.tsx     # Auto-hide glass nav, layoutId indicator, theme toggle, skip link
-│   │   ├── hero-section.tsx     # Masked headline, rotating roles, spotlight background
-│   │   ├── project-explorer.tsx # URL-synced filters, sticky mobile filters, bento grid, skeletons
-│   │   ├── project-gallery.tsx  # Screenshot grid + keyboard/swipe lightbox
-│   │   ├── experience-timeline.tsx # Scroll-drawn vertical progress rail timeline
-│   │   ├── contact-form.tsx     # Floating labels, inline validation, status states
-│   │   └── ...                  # Admin editors, MarkdownEditor, ArchitectureLazy, Walkthrough
-│   └── lib/
-│       ├── auth.ts              # verifyAdminFromClient(), getAdmin(), requireAdmin()
-│       ├── cache.ts             # CACHE_TAGS + revalidatePublicPortfolio()
-│       ├── content.ts           # Cookie-less ISR getSiteContent() + localContent fallback
-│       ├── motion.ts            # Shared EASE_OUT, DURATION, variants
-│       ├── tech-icons.tsx       # Centralized technology -> Lucide icon mapping
-│       ├── upload-validation.ts # Magic-byte check + lossless EXIF/XMP stripping (JPEG/PNG/WebP/PDF)
-│       ├── url-safety.ts        # sanitizeMarkdownUrl() blocking javascript:/data:/vbscript://
-│       ├── video.ts             # Allow-listed YouTube & Vimeo ID extraction
-│       └── supabase/            # browser.ts, server.ts (cookie, anon, service-role clients)
-└── tests/
-    ├── auth-and-rls.test.ts
-    ├── contact-validation.test.ts
-    ├── feature-validation.test.ts
-    ├── upload-validation.test.ts
-    └── url-and-video.test.ts
-```
+1. `src/lib/frontmatter.ts` parses YAML frontmatter (`key: value`, nested maps, arrays, booleans, numbers, nulls) and splits out the Markdown body.
+2. `src/lib/content-schema.ts` defines strict Zod schemas (`profileSchema`, `experienceListSchema`, `educationListSchema`, `certificationListSchema`, `skillsListSchema`, `projectFrontmatterSchema`) rejecting non-HTTPS external links, malformed dates, non-root local asset paths, invalid video URLs, or dangling architecture edges.
+3. `src/lib/content.ts` validates and caches parsed content in memory during server build/render and exposes typed helpers: `getProfile`, `getExperience`, `getEducation`, `getCertifications`, `getSkillCategories`, `getSkills`, `getProjects`, `getFeaturedProjects`, `getProject`, and `getSiteContent`.
+4. `scripts/check-content-images.ts` runs before `next build` (`npm run check:content`) so missing files under `public/` fail the build immediately.
 
----
+## Security & Motion Guarantees
 
-## 3. Database Schema & Security Model
+- **CSP & Headers (`next.config.ts`)**: Strict Content-Security-Policy (`default-src 'self'`, `object-src 'none'`, `frame-src` limited to YouTube nocookie & Vimeo), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: SAMEORIGIN`, and `Permissions-Policy`.
+- **Contact Abuse Controls (`src/app/contact-actions.ts`)**: Zod length caps, honeypot (`website`), form timing check (`isValidSubmissionTiming` requiring `>= 2000ms`), and SHA-256 hashed IP in-memory limiter (`30s` cooldown, max `5/hour`).
+- **Reduced Motion & Hydration**: `<MotionConfig reducedMotion="user">` wraps the app in `src/components/motion/motion-provider.tsx`; client animations read `useHydratedReducedMotion()` (`useSyncExternalStore` defaulting to `false` on SSR/hydration) to avoid SSR hydration mismatches while respecting OS Reduced Motion preferences; `globals.css` includes a global `@media (prefers-reduced-motion: reduce)` rule; only `transform` and `opacity` are animated.
+- **URL Safety (`src/lib/url-safety.ts`, `src/lib/video.ts`)**: Blocks `javascript:`, `data:`, non-HTTPS links in Markdown and converts only valid YouTube/Vimeo URLs into privacy-enhanced embed URLs.
 
-All 15 tables in `public` have RLS enabled:
-`admin_users`, `profiles`, `projects`, `project_media`, `project_technologies`, `skills`, `experience`, `education`, `certifications`, `social_links`, `site_settings`, `contact_messages`, `project_architectures`, `project_walkthroughs`, `resume_versions`.
+## Windows Build Note
 
-Key hardening in `202612090003_security_hardening.sql`:
-- `projects.deleted_at`: Soft-deleted projects are hidden from all anonymous/non-admin RLS policies across `projects`, `project_media`, `project_technologies`, `project_architectures`, `project_walkthroughs`, and `storage.objects`.
-- `resume_versions`: Direct `SELECT` revoked from `anon`; public `/resume` reads only non-sensitive presentation fields via `SECURITY DEFINER` RPC `public.get_published_resume()`.
-- `contact_messages`: Zero `anon` privileges; submissions go exclusively through `submit_contact_message(...)` with server-side length checks, honeypot check, and dual rate limits on `lower(email)` and SHA-256 `ip_hash`.
-- `portfolio-documents` storage bucket: Anonymous `SELECT` policy removed. Access to `/credentials/[...path]` and `/resume/download` performs server-side authorization checks and issues 60-second signed URLs via `createServiceSupabase()`.
-- Upload policies enforce allowed file extensions (`.jpg/.jpeg/.png/.webp` for `portfolio-media`, `.pdf` for `portfolio-documents`) alongside server-side magic-byte checks and metadata stripping.
-
----
-
-## 4. Caching & Revalidation
-
-- `src/lib/content.ts` wraps `fetchSiteContentUncached()` (using cookie-less `createAnonSupabase()`) in `unstable_cache` with `revalidate: 3600` and granular cache tags (`portfolio-content`, `portfolio-projects`, `portfolio-profile`, etc.).
-- Public pages export `revalidate = 3600`, and `src/app/projects/[slug]/page.tsx` exports `generateStaticParams()`.
-- All admin mutations call `revalidatePublicPortfolio(paths, tags)` (`src/lib/cache.ts`), invoking Next.js 16 `revalidateTag(tag, { expire: 0 })` and `revalidatePath(path)` so edits, publishes, and unpublishes reflect immediately.
-
----
-
-## 5. Verification
-
-Run all checks locally:
-```bash
-npm run lint
-npx tsc --noEmit
-npm test
-npm run build
-```
+On Windows with Node.js >= 24, `next.config.ts` sets `experimental.turbopackPluginRuntimeStrategy` to `"forceWorkerThreads"` when `process.platform === "win32"` (and `"childProcesses"` on Linux/Vercel) so local `next build` works without child-process loopback restrictions.
