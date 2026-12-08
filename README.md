@@ -1,85 +1,91 @@
-# Monish Tembhurne - Portfolio
+# Monish Tembhurne — Portfolio & CMS
 
-A personal developer portfolio built with Next.js App Router, TypeScript, Tailwind CSS, Framer Motion, Lucide React and Supabase. Project drafts start unpublished. The portfolio reads only published project records on public routes.
+A developer portfolio and administrative CMS built with Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4, Framer Motion, Lucide React, and Supabase (PostgreSQL + Row Level Security + private Storage).
 
-## Run locally
+The public site falls back cleanly to CV-backed local data in `src/lib/content.ts` when Supabase environment variables are not configured.
 
-Requirements: Node.js 20.9 or newer and npm.
+## Features
+
+- **Design & Motion System**: Dark-first palette with system-aware light/dark toggle, `Space Grotesk` + `Plus Jakarta Sans` + `JetBrains Mono` typography via `next/font/google`, centralized Lucide icon mapping (`src/lib/tech-icons.tsx`), reusable UI kit (`src/components/ui/`), and a shared Framer Motion library (`src/lib/motion.ts`) respecting `prefers-reduced-motion`.
+- **Public Portfolio**: Masked hero headline with rotating roles, tech marquee, ISR-cached project explorer with URL-synced filters (`?q=&category=&tech=`), case study pages (`Problem / Approach / Architecture / Result`) with keyboard/swipe lightbox gallery, interactive SVG architecture maps, step-by-step walkthroughs, YouTube/Vimeo allow-listed embeds, animated experience timeline, skills bento grid, printable/downloadable `/resume`, and a rate-limited contact form.
+- **Security Hardening**:
+  - RLS enabled on all 15 tables; drafts, `contact_messages`, and `resume_versions` are inaccessible to anonymous callers; only rows in `admin_users` can write.
+  - Private storage buckets (`portfolio-media`, `portfolio-documents`) served via server-side authorization checks and 60-second signed URLs on `/credentials/[...path]` and `/resume/download`.
+  - Server-side magic-byte, MIME, extension, and size validation plus lossless EXIF/XMP/metadata stripping for JPEG, PNG, and WebP uploads (`src/lib/upload-validation.ts`).
+  - Contact form server-side length caps, honeypot, and hashed IP/fingerprint + per-email rate limiting.
+  - Raw HTML disabled (`skipHtml`) and unsafe URL schemes (`javascript:`, `data:`, `vbscript:`) blocked in Markdown rendering; CSP, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, and `Permissions-Policy` headers configured in `next.config.ts`.
+- **Admin CMS (`/admin`)**: Dashboard with unread message & draft counts, autosave + unsaved-changes guard + split Markdown preview in project editor, drag-and-drop & bulk caption media manager, soft-delete/restore for projects, and inbox status tabs with keyboard shortcuts (`j`/`k`/`r`) and CSV export.
+
+## Quick Start
+
+Requirements: **Node.js 20.9+** and npm.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open <http://localhost:3000>.
+Open <http://localhost:3000>. Without `.env.local`, the public portfolio runs using local fallback content.
 
-```bash
-npm run lint
-npm test
-npx tsc --noEmit
-npm run build
-npm run start
-```
+## Scripts
 
-The public portfolio works without Supabase credentials using the included CV-backed local content. The admin CMS and contact inbox require a Supabase project.
+| Script | Purpose |
+| --- | --- |
+| `npm run dev` | Start Next.js development server |
+| `npm run build` | Build production bundle |
+| `npm run start` | Start production server |
+| `npm run lint` | Run ESLint |
+| `npx tsc --noEmit` | Run TypeScript typecheck |
+| `npm test` | Run Node.js test suite via `tsx` (`tests/*.test.ts`) |
 
-## Supabase setup
+## Supabase Setup
 
 1. Create a Supabase project.
-2. Copy `.env.example` to `.env.local`.
-3. Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `NEXT_PUBLIC_SITE_URL` using the values for your project and deployment.
-4. In the Supabase SQL Editor, run [`supabase/migrations/202612070001_portfolio.sql`](supabase/migrations/202612070001_portfolio.sql), then [`supabase/migrations/202612070002_additional_portfolio_features.sql`](supabase/migrations/202612070002_additional_portfolio_features.sql), once each and in that order. These create the tables, indexes, RLS policies, private storage buckets, contact submission RPC, profile and draft project records, architecture and walkthrough storage, resume versions, and private inbox fields.
-5. In Supabase Authentication, turn off public sign-up and create your own email/password user from the dashboard.
-6. Copy that user's UUID from Authentication > Users. In the SQL Editor, grant it administrator access:
+2. Copy `.env.example` to `.env.local` and fill in:
+   - `NEXT_PUBLIC_SUPABASE_URL` (required, public)
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` (required, public)
+   - `NEXT_PUBLIC_SITE_URL` (required in production, public)
+   - `SUPABASE_SERVICE_ROLE_KEY` (required for signed URLs on private `/credentials` and `/resume/download`, **server-only — never add `NEXT_PUBLIC_`**)
+   - `CONTACT_RATE_LIMIT_SALT` (optional, **server-only**)
+3. In the Supabase SQL Editor, run the migrations **in exact order**:
+   1. [`supabase/migrations/202612070001_portfolio.sql`](supabase/migrations/202612070001_portfolio.sql)
+   2. [`supabase/migrations/202612070002_additional_portfolio_features.sql`](supabase/migrations/202612070002_additional_portfolio_features.sql)
+   3. [`supabase/migrations/202612090003_security_hardening.sql`](supabase/migrations/202612090003_security_hardening.sql)
+   - Optional standalone seed script: [`supabase/seed.sql`](supabase/seed.sql) (idempotent).
+4. In **Storage**, confirm both `portfolio-media` and `portfolio-documents` buckets exist and are **Private** (`public = false`).
+5. In **Authentication > Providers / Settings**:
+   - **Disable public sign-ups**.
+   - Create your administrator user manually (email + strong password).
+   - **Enable MFA** (TOTP) on your admin account in Supabase Auth / User settings.
+6. Copy that user's UUID from **Authentication > Users** and insert it into `public.admin_users`:
 
    ```sql
    insert into public.admin_users (user_id)
    values ('PASTE-YOUR-AUTH-USER-UUID-HERE');
    ```
 
-7. Start the application and open `/admin/login`.
+7. Visit `/admin/login` to sign in.
 
-Only the public Supabase URL and anon/publishable key belong in `.env.local`. Do not add a service-role key to the frontend or Vercel environment. RLS controls database access; storage uploads, admin writes and route handlers also check the signed-in administrator.
+## Vercel Deployment
 
-The migration inserts four draft projects and CV-based experience, skills and education. Projects remain private until their status is changed to Published from the CMS. Dash POS licensing and automated-test claims are explicitly marked for verification in its draft overview.
+1. Push the repository to GitHub and import it into Vercel.
+2. Add all environment variables from `.env.example` in Vercel **Project Settings > Environment Variables** (`SUPABASE_SERVICE_ROLE_KEY` and `CONTACT_RATE_LIMIT_SALT` as server-side secrets, never `NEXT_PUBLIC_`).
+3. Set `NEXT_PUBLIC_SITE_URL` to your production origin (e.g. `https://monishtembhurne.vercel.app`).
+4. Deploy. Ensure all three Supabase migrations have been applied in Supabase SQL Editor.
 
-## Admin CMS
+## Security Notes
 
-The private dashboard at `/admin` includes:
+- `SUPABASE_SERVICE_ROLE_KEY` is only ever read inside `createServiceSupabase()` in `src/lib/supabase/server.ts` after server-side authorization checks.
+- Public pages use ISR (`revalidate = 3600`) with a cookie-less anon client (`createAnonSupabase()`) and are invalidated immediately on admin publish/edit/unpublish via `revalidateTag(..., { expire: 0 })` and `revalidatePath(...)`.
+- Private PDF credentials and uploaded resumes are never directly readable by `anon` from `storage.objects`; Next.js verifies authorization and redirects to a 60-second signed URL with `Cache-Control: private, no-store`.
 
-- Project CRUD, draft/publish controls, featured status, ordering, Markdown editing and an administrator-only preview.
-- Structured architecture maps and verified walkthrough steps per project. Diagrams publish with their project; walkthrough media must be uploaded to that project's gallery first.
-- JPG, PNG and WebP image uploads. The browser resizes and converts images to WebP before upload; images can be ordered, captioned, assigned alt text, deleted and selected as cover art.
-- YouTube, YouTube unlisted and Vimeo URL validation and responsive embeds. Arbitrary embed HTML is not accepted.
-- Profile/About, skills, experience, education, certifications, social links, resume versions, contact enquiries and site metadata editing.
-- A generated, print-friendly resume at `/resume`, populated from published profile data. Save it as PDF from the browser print dialog, or privately upload a PDF to a draft and publish it with that resume version. `/resume/download` serves the published source.
-- Contact enquiries saved to an administrator-only inbox with searchable filters, statuses, private notes, email reply links, pagination and CSV export. Validation, a hidden honeypot and database-side per-email rate limits reduce spam.
+## Troubleshooting
 
-`npm test` runs the contact-field and architecture/walkthrough validation tests. Authenticated Supabase workflows and Row Level Security policies require a configured Supabase project to exercise end to end.
-
-The migrations make both Storage buckets private. Public project images are served through a route that checks the published project record; draft images require an administrator session. Resume and credential files are served only when active/published, or to an administrator.
-
-## Project structure
-
-- `src/app/` - public pages, admin routes, server actions, metadata and API routes
-- `src/components/` - navigation, animated sections, forms, project gallery and editors
-- `src/lib/` - content access, authorization, Supabase clients and URL validation
-- `supabase/migrations/` - database schema, seed records, RLS, storage and RPC setup
-- `.env.example` - environment variable names and placeholders
-
-## Deployment
-
-1. Push the repository to GitHub.
-2. Import it into Vercel.
-3. Add the same three variables from `.env.local` to Vercel. Set `NEXT_PUBLIC_SITE_URL` to the deployed site origin.
-4. Deploy. Apply both Supabase migrations separately and in order in the Supabase SQL Editor; Vercel does not run database changes automatically.
-5. Use `/admin/login` to manage content. Add a resume, real project screenshots and demonstration URLs before publishing projects.
-
-No paid APIs or media services are required. Current free-tier quotas can change; check provider terms before deployment:
-
-- Supabase Free currently includes 500 MB database storage, 1 GB file storage and 10 GB monthly bandwidth (5 GB cached plus 5 GB uncached). Free projects may pause after about a week of low activity. Review [Supabase pricing](https://supabase.com/pricing), [bandwidth limits](https://supabase.com/docs/guides/storage/serving/bandwidth) and [project pausing](https://supabase.com/docs/guides/platform/free-project-pausing).
-- Vercel Hobby is limited to personal, non-commercial use. Check the [Hobby plan terms](https://vercel.com/docs/plans/hobby) if the site is used to support commercial freelance activity. Vercel's plan and usage limits may change.
-
-## Known setup dependency
-
-This workspace does not contain Supabase credentials. The CMS routes are implemented but cannot authenticate, save database records, or upload media until you create a Supabase project, apply the migration, and add the environment variables above. The public site uses the checked-in fallback content until then.
+| Issue | Likely Cause & Fix |
+| --- | --- |
+| Site shows local CV data instead of DB | `NEXT_PUBLIC_SUPABASE_URL` or `NEXT_PUBLIC_SUPABASE_ANON_KEY` missing, or migrations not applied. Check `.env.local` / Vercel env vars. |
+| `/admin/login` redirect loop or unauthorized | User UUID is missing from `public.admin_users`, or cookies are blocked. Insert UUID into `admin_users` and verify `proxy.ts` is active. |
+| Images or credentials return 404 / 503 | Missing `SUPABASE_SERVICE_ROLE_KEY` for private signed URLs, or project is still `draft` / soft-deleted (`deleted_at` is set). |
+| Contact form rate-limit error | Exceeded 3 msgs/hr per email (1/min) or 5 msgs/hr per hashed IP (1/30s). Wait briefly before retrying. |
+| Draft or deleted project visible publicly | Ensure `202612090003_security_hardening.sql` is applied and `revalidatePublicPortfolio` ran on status change. |
+| TypeScript / build errors after Next upgrade | Run `npx next typegen`, `npx tsc --noEmit`, and `npm run lint`; ensure `revalidateTag` uses the two-argument Next 16 signature. |

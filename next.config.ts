@@ -17,6 +17,9 @@ const cspDirectives = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  experimental: {
+    turbopackPluginRuntimeStrategy: process.platform === "win32" ? "forceWorkerThreads" : "childProcesses",
+  },
   turbopack: {
     rules: {
       "*.css": {

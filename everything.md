@@ -1,134 +1,104 @@
-# MonishPortflio - Complete Technical Documentation
+# MonishPortflio — Complete Technical Documentation
 
-This document provides a comprehensive overview of the **MonishPortflio** project, detailing its architecture, code structure, database schema, features, security model, and deployment workflows.
-
----
-
-## 1. Project Overview
-
-**MonishPortflio** is a high-performance, modern developer portfolio and administrative CMS built for Monish Tembhurne. It is engineered using:
-- **Framework**: Next.js App Router (`16.5.0`) with React (`19.3.1`) and TypeScript.
-- **Styling & Animation**: Tailwind CSS (`4.3.3`) and Framer Motion (`15.0.1`).
-- **Icons**: Lucide React (`1.88.0`).
-- **Validation**: Zod (`4.6.7`) and custom validation utilities.
-- **Backend & Database**: Supabase (`@supabase/supabase-js`, `@supabase/ssr`) with PostgreSQL, Row Level Security (RLS), private storage buckets, and server actions.
-- **Testing**: Node.js built-in test runner via `tsx`.
+This document describes the architecture, security model, caching strategy, design system, and verification setup of **MonishPortflio**.
 
 ---
 
-## 2. Directory & Code Architecture
+## 1. Stack & Overview
+
+- **Framework**: Next.js 16 App Router (`16.5.0`), React `19.3.1`, TypeScript `5+`
+- **Styling & UI**: Tailwind CSS `4.3.3` (`@tailwindcss/turbopack`), CSS variables design tokens, `next/font/google` (`Space Grotesk`, `Plus Jakarta Sans`, `JetBrains Mono`)
+- **Motion & Icons**: Framer Motion `15.0.1`, Lucide React `1.88.0` (`strokeWidth={1.5}`)
+- **Validation**: Zod `4.6.7`, custom binary upload sanitization (`src/lib/upload-validation.ts`), strict URL/video parsing (`src/lib/video.ts`, `src/lib/url-safety.ts`)
+- **Backend**: Supabase (`@supabase/supabase-js`, `@supabase/ssr`) with PostgreSQL, Row Level Security (RLS), RPC functions, and private Storage buckets
+- **Testing**: Node.js built-in test runner via `tsx` (`tests/*.test.ts`)
+
+---
+
+## 2. Directory Structure
 
 ```text
 MonishPortflio/
-├── src/
-│   ├── app/                    # Next.js App Router pages, server actions, and API routes
-│   │   ├── admin/              # Private CMS dashboard and management pages
-│   │   ├── contact-actions.ts  # Contact form submission and validation actions
-│   │   ├── credentials/        # Secure credential file serving route
-│   │   ├── experience/         # Experience & career timeline page
-│   │   ├── layout.tsx          # Root layout with global providers and styling
-│   │   ├── page.tsx            # Main public portfolio landing page
-│   │   ├── robots.txt/         # Dynamic robots.txt route
-│   │   ├── resume/             # Print-friendly resume view and download endpoint
-│   │   ├── skills/             # Skills matrix and expertise page
-│   │   └── sitemap.xml/        # Dynamic sitemap generator
-│   ├── components/             # Reusable UI, layout, and CMS editor components
-│   │   ├── admin-nav.tsx       # Admin navigation bar
-│   │   ├── architecture-diagram.tsx # Interactive architecture map component
-│   │   ├── architecture-lazy.tsx # Lazy loaded architecture diagram wrapper
-│   │   ├── confirm-submit.tsx  # Confirmation dialog wrapper for destructive actions
-│   │   ├── contact-form.tsx    # Interactive contact form with honeypot & validation
-│   │   ├── fade-in.tsx         # Scroll fade-in animation wrapper
-│   │   ├── floating-nav.tsx    # Sticky floating navigation header
-│   │   ├── markdown-content.tsx # Safe Markdown renderer using react-markdown
-│   │   ├── markdown-editor.tsx # Markdown editing component
-│   │   ├── project-explorer.tsx # Filterable, searchable public project grid
-│   │   ├── project-feature-editors.tsx # Project feature checklist/detail editors
-│   │   ├── project-form.tsx    # Project create/edit form for CMS
-│   │   ├── project-media-list.tsx # Gallery management list for project media
-│   │   ├── project-media-manager.tsx # Media upload, WebP conversion, and caption manager
-│   │   ├── project-walkthrough.tsx # Step-by-step project walkthrough viewer
-│   │   ├── resume-actions.tsx  # Resume download / print trigger actions
-│   │   ├── resume-custom-section-editor.tsx # CMS editor for custom resume sections
-│   │   ├── reveal.tsx          # Scroll reveal motion wrapper
-│   │   └── video-embed.tsx     # Responsive YouTube & Vimeo embed player
-│   └── lib/                    # Core business logic, validation, and clients
-│       ├── auth.ts             # Administrator session and authorization checks
-│       ├── contact-validation.ts # Zod validation schemas for contact submissions
-│       ├── content.ts          # Hybrid content fetching (Supabase primary + local CV fallback)
-│       ├── feature-validation.ts # Validation rules for project architecture and walkthroughs
-│       ├── video.ts            # Video URL parser (YouTube/Vimeo validation & embed formatting)
-│       └── supabase/
-│           ├── browser.ts      # Client-side Supabase browser client
-│           └── server.ts       # Server-side Supabase SSR client
+├── next.config.ts               # CSP + security headers, next/image localPatterns & remotePatterns
+├── .env.example                 # Required/optional public & server-only environment variables
 ├── supabase/
-│   └── migrations/             # PostgreSQL database migrations and seed data
-│       ├── 202612070001_portfolio.sql # Core tables, RLS policies, buckets, and seed data
-│       └── 202612070002_additional_portfolio_features.sql # Additional tables, walkthroughs, custom sections
-├── tests/                      # Automated test suites
-│   ├── contact-validation.test.ts # Tests for contact form validation and rate limits
-│   └── feature-validation.test.ts # Tests for architecture and walkthrough data validation
-├── package.json                # Dependencies and npm scripts
-├── tsconfig.json               # TypeScript configuration
-├── next.config.ts              # Next.js configuration
-└── README.md                   # Quick start guide
+│   ├── migrations/
+│   │   ├── 202612070001_portfolio.sql
+│   │   ├── 202612070002_additional_portfolio_features.sql
+│   │   └── 202612090003_security_hardening.sql
+│   └── seed.sql                 # Standalone idempotent seed data
+├── src/
+│   ├── proxy.ts                 # Next.js 16 session refresh proxy
+│   ├── app/
+│   │   ├── layout.tsx           # Fonts, theme-init script, viewport, root metadata
+│   │   ├── opengraph-image.tsx  # Dynamic site OG image
+│   │   ├── page.tsx             # ISR homepage + Person JSON-LD structured data
+│   │   ├── template.tsx         # Smooth reduced-motion-safe page transitions
+│   │   ├── contact-actions.ts   # Contact validation + SHA-256 IP/fingerprint rate limit
+│   │   ├── projects/            # ISR project archive + [slug] case study + dynamic OG image
+│   │   ├── about/ experience/ skills/ contact/ resume/
+│   │   ├── credentials/[...path]/route.ts  # Auth-checked 60s signed URL redirect
+│   │   ├── media/[...path]/route.ts        # Auth-checked media proxy (published vs draft)
+│   │   ├── resume/download/route.ts        # Auth-checked 60s signed URL redirect
+│   │   └── admin/               # Protected CMS routes, actions, mutations, CSV export
+│   ├── components/
+│   │   ├── ui/                  # Button, Badge, Tag, Card, IconBadge, SectionHeading, Divider
+│   │   ├── motion/              # Stagger, ParallaxLayer, Magnetic, TiltCard, ScrollProgress, AnimatedText
+│   │   ├── floating-nav.tsx     # Auto-hide glass nav, layoutId indicator, theme toggle, skip link
+│   │   ├── hero-section.tsx     # Masked headline, rotating roles, spotlight background
+│   │   ├── project-explorer.tsx # URL-synced filters, sticky mobile filters, bento grid, skeletons
+│   │   ├── project-gallery.tsx  # Screenshot grid + keyboard/swipe lightbox
+│   │   ├── experience-timeline.tsx # Scroll-drawn vertical progress rail timeline
+│   │   ├── contact-form.tsx     # Floating labels, inline validation, status states
+│   │   └── ...                  # Admin editors, MarkdownEditor, ArchitectureLazy, Walkthrough
+│   └── lib/
+│       ├── auth.ts              # verifyAdminFromClient(), getAdmin(), requireAdmin()
+│       ├── cache.ts             # CACHE_TAGS + revalidatePublicPortfolio()
+│       ├── content.ts           # Cookie-less ISR getSiteContent() + localContent fallback
+│       ├── motion.ts            # Shared EASE_OUT, DURATION, variants
+│       ├── tech-icons.tsx       # Centralized technology -> Lucide icon mapping
+│       ├── upload-validation.ts # Magic-byte check + lossless EXIF/XMP stripping (JPEG/PNG/WebP/PDF)
+│       ├── url-safety.ts        # sanitizeMarkdownUrl() blocking javascript:/data:/vbscript://
+│       ├── video.ts             # Allow-listed YouTube & Vimeo ID extraction
+│       └── supabase/            # browser.ts, server.ts (cookie, anon, service-role clients)
+└── tests/
+    ├── auth-and-rls.test.ts
+    ├── contact-validation.test.ts
+    ├── feature-validation.test.ts
+    ├── upload-validation.test.ts
+    └── url-and-video.test.ts
 ```
 
 ---
 
-## 3. Database Schema & Supabase Setup
+## 3. Database Schema & Security Model
 
-The database is structured around two migration files executed in Supabase SQL Editor:
-1. **`202612070001_portfolio.sql`**:
-   - Creates tables for `profiles`, `projects`, `project_media`, `experiences`, `skills`, `education`, `certifications`, `contact_messages`, and `admin_users`.
-   - Establishes Row Level Security (RLS) policies allowing public read access to published items and restricted admin write access.
-   - Configures two private storage buckets (`project-media` and `credentials`).
-   - Implements rate-limiting and honeypot checks via database functions/RPC for contact messages.
-   - Seeds 4 initial draft projects and comprehensive CV data.
-2. **`202612070002_additional_portfolio_features.sql`**:
-   - Adds tables for project architecture diagrams (`project_architecture`), step-by-step walkthroughs (`project_walkthrough_steps`), resume versions (`resume_versions`), and custom resume sections (`resume_custom_sections`).
-   - Updates RLS policies and storage rules for architecture and walkthrough assets.
+All 15 tables in `public` have RLS enabled:
+`admin_users`, `profiles`, `projects`, `project_media`, `project_technologies`, `skills`, `experience`, `education`, `certifications`, `social_links`, `site_settings`, `contact_messages`, `project_architectures`, `project_walkthroughs`, `resume_versions`.
 
----
-
-## 4. Key Features & Functionality
-
-### A. Public Portfolio
-- **Hero & Landing**: Engaging introduction with dynamic navigation (`floating-nav.tsx`).
-- **Project Explorer**: Filterable and searchable grid of developer projects with status handling (draft projects remain private).
-- **Interactive Architecture Diagrams**: Visualizing system design per project.
-- **Project Walkthroughs**: Step-by-step guided feature inspection.
-- **Video Embeds**: Safe, responsive embeds for YouTube and Vimeo URLs.
-- **Resume Page**: Clean, print-friendly CV layout (`/resume`) generated dynamically from published profile and experience data, with PDF download support (`/resume/download`).
-
-### B. Administrative CMS (`/admin`)
-- **Project CRUD & Publishing**: Create, update, delete, and publish/unpublish projects with markdown descriptions.
-- **Media Manager**: Upload images (JPG, PNG, WebP) with client-side compression/WebP conversion, captioning, ordering, and cover selection.
-- **Inbox & Contact Management**: Secure inbox for contact form enquiries with search, status updates, private notes, and CSV export.
-- **Profile & Content Editors**: Manage skills, experiences, education, certifications, and resume versions.
-
-### C. Resilience & Local Fallback
-- The app includes robust fallback content in `src/lib/content.ts`. If Supabase credentials are not yet configured, the public portfolio operates seamlessly using local CV data.
+Key hardening in `202612090003_security_hardening.sql`:
+- `projects.deleted_at`: Soft-deleted projects are hidden from all anonymous/non-admin RLS policies across `projects`, `project_media`, `project_technologies`, `project_architectures`, `project_walkthroughs`, and `storage.objects`.
+- `resume_versions`: Direct `SELECT` revoked from `anon`; public `/resume` reads only non-sensitive presentation fields via `SECURITY DEFINER` RPC `public.get_published_resume()`.
+- `contact_messages`: Zero `anon` privileges; submissions go exclusively through `submit_contact_message(...)` with server-side length checks, honeypot check, and dual rate limits on `lower(email)` and SHA-256 `ip_hash`.
+- `portfolio-documents` storage bucket: Anonymous `SELECT` policy removed. Access to `/credentials/[...path]` and `/resume/download` performs server-side authorization checks and issues 60-second signed URLs via `createServiceSupabase()`.
+- Upload policies enforce allowed file extensions (`.jpg/.jpeg/.png/.webp` for `portfolio-media`, `.pdf` for `portfolio-documents`) alongside server-side magic-byte checks and metadata stripping.
 
 ---
 
-## 5. Testing & Quality Assurance
+## 4. Caching & Revalidation
 
-Automated tests are located in the `tests/` directory and can be executed via:
+- `src/lib/content.ts` wraps `fetchSiteContentUncached()` (using cookie-less `createAnonSupabase()`) in `unstable_cache` with `revalidate: 3600` and granular cache tags (`portfolio-content`, `portfolio-projects`, `portfolio-profile`, etc.).
+- Public pages export `revalidate = 3600`, and `src/app/projects/[slug]/page.tsx` exports `generateStaticParams()`.
+- All admin mutations call `revalidatePublicPortfolio(paths, tags)` (`src/lib/cache.ts`), invoking Next.js 16 `revalidateTag(tag, { expire: 0 })` and `revalidatePath(path)` so edits, publishes, and unpublishes reflect immediately.
+
+---
+
+## 5. Verification
+
+Run all checks locally:
 ```bash
+npm run lint
+npx tsc --noEmit
 npm test
+npm run build
 ```
-- **`tests/contact-validation.test.ts`**: Validates email formats, message lengths, name fields, and anti-spam rules.
-- **`tests/feature-validation.test.ts`**: Ensures project architecture diagrams, walkthrough steps, and feature configurations comply with schema requirements.
-
----
-
-## 6. Build and Deployment
-
-- **Development**: `npm run dev`
-- **Production Build**: `npm run build`
-- **Production Start**: `npm run start`
-- **Linter**: `npm run lint`
-- **Type Checking**: `npx tsc --noEmit`
-
-Deployment is streamlined for **Vercel** with **Supabase** backend services (see `README.md` for environment variable configuration).
